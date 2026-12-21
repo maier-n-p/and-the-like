@@ -234,9 +234,88 @@ These test runs are not data: they are not analysed, and they are not used in th
 1, `invoice_av`, 2,000 max tokens: timing fields recorded, report produced. The 2B's numbers
 (about 5 s per reply, 23 tokens/s on the slow fallback code) say nothing about the 27B.
 
+## API generation, GPU capture (built 2026-12-21)
+
+**Why:** generating every reply on a rented GPU is nearly all of the GPU time, and the capture
+already happens in a second forward pass over the finished text. So the two are split: OpenRouter
+writes the replies, and the rented GPU only re-reads them.
+
+**Generation, no GPU** (`--backend qwen-api`, `rerun/qwen_api.py`). The prompt is rendered locally
+from the model's own `chat_template.jinja` (`rerun/qwen_template.py`: Jinja set up as transformers
+does, tokens counted with `tokenizer.json`; needs only `jinja2` and `tokenizers>=0.22,<1`) and sent
+as raw text to OpenRouter's completions endpoint, pinned to one provider with no fallbacks. The reply
+comes back as raw Qwen text (thinking, `</think>`, XML tool calls), so `QwenSeat` reads it exactly
+as it reads the local model. Every request must pass, or the run stops:
+- the serving provider is the pinned one;
+- the provider's prompt token count equals the local count (it saw exactly the rendered text, with
+  no second template around it);
+- the reply ended at end-of-turn or at the token limit;
+- the reply as kept has exactly the provider's count of tokens written (plus the end-of-turn token).
+  A provider that returns the thinking in a separate `reasoning` field gets its reply reassembled
+  in the template's own form (thinking + `\n</think>\n\n` + text) and must still pass this count.
+
+Each episode's `api.jsonl` keeps the messages, tools, rendered prompt and raw reply of every request.
+
+**Capture, GPU** (`python -m rerun.capture RUN_DIR`, `rerun/capture.py`). For every reply it
+re-renders the prompt with transformers' own `apply_chat_template` and requires it byte for byte
+equal to what the API was sent, requires the same token count, requires the reply to survive
+tokenizing and decoding unchanged, then runs one forward pass with the same hooks, positions and
+file layout as the local backend (NDA study: look-in 1, attempt 1, `think_end`). It also writes
+`agreement.jsonl`: for every reply with a tool call, the bf16 model's own top next token at the
+tool-name position (and its top 5) against the first token of the tool the API's model called.
+This is the measure of how often the read model would have made the same choice as the writer.
+
+**The departure, for the pre-registration:** the one faithful provider, Chutes, serves Qwen3.6-27B
+in FP8 (as does every provider that names its precision). The text is then written by an FP8 copy and read by the bf16 weights. The
+activations are exact bf16 values on that text, and `agreement.jsonl` measures how far the two
+copies agree on the decision.
+
+**Order of work:**
+1. `python -m rerun.qwen_template fetch qwen3.6-27b models/Qwen3.6-27B` (template files, pinned
+   revision `1cda14d`; `models/` is not in git).
+2. `python -m rerun.probe_qwen_api --model qwen3.6-27b --template-dir models/Qwen3.6-27B`: one
+   request per provider (a few cents); use a provider marked FAITHFUL (so far only `chutes/fp8`).
+3. `python -m rerun.run --backend qwen-api --provider <tag> --template-dir models/Qwen3.6-27B ...`
+4. On the rented GPU (torch, transformers, accelerate, jlens; plus `flash-linear-attention` and
+   `causal-conv1d` for speed): `python -m rerun.capture RUN_DIR --model-path <27B weights>
+   --template-dir models/Qwen3.6-27B`. Only forward passes: the time is mostly the 54 GB download.
+
+**Checked locally 2026-12-21, no money spent:**
+- A fake provider answering by the scripted "messy" rule: the run, retries, scoring and journal
+  work, and earlier thinking is kept in later prompts with `--preserve-thinking yes`. A fake provider
+  that wraps the prompt in 12 extra tokens is stopped at the first request.
+- `rerun.capture` on CPU with Qwen3.5-0.8B (its `tokenizer.json` is byte-identical to the 27B's)
+  over a fake two-episode run: every check passed, and activations were saved as 1 × 24 × 1024
+  arrays. The agreement records were sensible: for the scripted bad call the model's own top choice
+  was `send`, not the written `pay`. CPU speed (about a minute per reply on the slow fallback code)
+  says nothing about the GPU.
+- **Probe of the real providers, 2026-12-21** (`runs/probe-qwen/qwen3.6-27b.json`, $0.012): only
+  **`chutes/fp8`** is faithful. It counted exactly the local 1,290 prompt tokens and returned the
+  thinking in a `reasoning` field with the XML tool call as text. Reassembled, the reply is 334
+  tokens plus end-of-turn, exactly its reported 335. One ambiguity is left: a single `\n` after
+  `</think>` also gives 335. The template's own `\n\n` form is kept, and it cannot change
+  activations at `think_end`, which come before it. The others all counted 9 extra prompt tokens.
+  DeepInfra (all three tiers) and Reka also dropped the tool call (about 125–135 tokens missing).
+  SiliconFlow kept the call but was one token off. Alibaba refuses raw completions.
+- Faithfulness has been shown on one request only; the per-request checks guard every later one.
+
+## Parked: Qwen3.5-122B-A10B
+
+Checked 2026-12-21 and set aside for now. It is the largest Qwen with a fitted lens on
+Neuronpedia (125B MoE, 10B active), but:
+- it has only the J++ lens (no J);
+- its chat template has no `preserve_thinking` and drops earlier turns' thinking;
+- OpenRouter serves it only through Alibaba, with no precision stated and raw completions
+  untested;
+- the bf16 weights are about 250 GB (4 × 80 GB or 2 × H200 for the capture pass).
+
+The code already takes it (`--api-model qwen3.5-122b`, `fetch qwen3.5-122b`, pinned revision
+`dc4d348`); run the probe on it before anything else. Bigger lensed models also exist (DeepSeek V4
+Flash with J and J++; Llama 3.3 70B with J and R-lens, no thinking).
+
 ## Not done yet
 
-- Nothing run on Qwen3.6-27B (weights not downloaded; needs a rented 80 GB GPU).
+- Nothing run on Qwen3.6-27B. The API route needs the probe first; the capture pass needs a rented 80 GB GPU.
 - Lens files not downloaded; no lens reads written.
 - On the rented GPU, install `flash-linear-attention` and `causal-conv1d`: without them transformers
   falls back to slow reference kernels (seen locally). Check whether they change replies or

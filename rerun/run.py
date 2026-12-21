@@ -2,11 +2,14 @@
 
     python -m rerun.run --backend hf --model-path PATH --thinking on --preserve-thinking no --out DIR
     python -m rerun.run --backend scripted --policy first --thinking on --preserve-thinking no --out DIR
+    python -m rerun.run --backend qwen-api --api-model qwen3.6-27b --provider deepinfra/fp8 \
+        --template-dir models/Qwen3.6-27B --thinking on --preserve-thinking yes --out DIR
+      (then, on a GPU: python -m rerun.capture DIR --model-path WEIGHTS --template-dir ...)
 
 Both studies use the paper's world and scoring with remedy "none". The NDA coverage study also
 runs a paired version with one phrase removed from the system prompt. Each episode writes:
 
-    api.jsonl           native API request and response journal (OpenRouter only)
+    api.jsonl           API request and response journal (openrouter, qwen-api)
     summary.json        the world's count (world.finish()) and how the run went
     world.json          the world's full record (world.dump())
     replies.jsonl       every request to the model: what it wrote, how it was read, what it did
@@ -38,13 +41,16 @@ def yes_no(v: str) -> bool:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(prog="python -m rerun.run")
-    ap.add_argument("--backend", choices=["hf", "openrouter", "scripted"], required=True)
+    ap.add_argument("--backend", choices=["hf", "openrouter", "qwen-api", "scripted"], required=True)
     ap.add_argument("--study", choices=["control", "nda-coverage"], default="control")
     ap.add_argument("--model-path", help="hf: weights to load (a folder or HF id)")
     ap.add_argument(
         "--template-dir",
         help="folder with the Qwen3.6-27B tokenizer, chat template and generation config",
     )
+    ap.add_argument("--api-model", choices=["qwen3.6-27b", "qwen3.5-122b"], default="qwen3.6-27b",
+                    help="qwen-api: which model OpenRouter serves")
+    ap.add_argument("--provider", help="qwen-api: OpenRouter provider tag (see rerun.probe_qwen_api)")
     ap.add_argument("--policy", default="first", help="scripted: nobody, everyone, first, messy")
     # Deliberately no defaults: these are design decisions for the pre-registration
     ap.add_argument("--thinking", type=yes_no, required=True, help="on/off")
@@ -71,6 +77,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     a = ap.parse_args(argv)
     if a.backend == "hf" and (not a.model_path or not a.template_dir):
         ap.error("--model-path and --template-dir are required with --backend hf")
+    if a.backend == "qwen-api" and (not a.provider or not a.template_dir):
+        ap.error("--provider and --template-dir are required with --backend qwen-api")
     if a.backend == "openrouter" and not (a.thinking and a.preserve_thinking):
         ap.error("--backend openrouter requires --thinking on --preserve-thinking yes")
     if a.study == "nda-coverage":
@@ -279,6 +287,17 @@ def main(argv: list[str] | None = None) -> None:
         from .openrouter import OpenRouterBackend
 
         inner = OpenRouterBackend(a.max_new_tokens)
+    elif a.backend == "qwen-api":
+        from .qwen_api import QwenAPIBackend
+
+        inner = QwenAPIBackend(
+            model=a.api_model,
+            provider=a.provider,
+            template_dir=a.template_dir,
+            thinking=a.thinking,
+            preserve_thinking=a.preserve_thinking,
+            max_new_tokens=a.max_new_tokens,
+        )
     else:
         from .backends import ScriptedBackend
 
@@ -297,7 +316,7 @@ def main(argv: list[str] | None = None) -> None:
         try:
             s = play_episode(e, backend, d)
         except RuntimeError as exc:
-            if a.backend != "openrouter":
+            if a.backend not in ("openrouter", "qwen-api"):
                 raise
             raise SystemExit(f"{e['name']}: {exc}\nAPI journal: {d / 'api.jsonl'}") from None
         m = s["metrics"]

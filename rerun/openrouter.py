@@ -22,6 +22,19 @@ MODEL_PATTERN = re.compile(r"(?:anthropic/)?claude-sonnet-5[.-]5(?:-\d{8})?")
 TIMEOUT_SECONDS = 900
 
 
+def code_facts() -> tuple[str | None, dict[str, str]]:
+    """The git revision and the SHA-256 of every source file, for the run manifest."""
+    source = Path(__file__).resolve().parent
+    hashes = {file.name: hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(source.glob("*.py"))}
+    try:
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=source, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = None
+    return revision, hashes
+
+
 class OpenRouterError(RuntimeError):
     """A request or route failed validation before the simulator could use its reply."""
 
@@ -35,17 +48,7 @@ class OpenRouterBackend:
             raise SystemExit("Set OPENROUTER_API_KEY in the shell before running the API backend.")
         self.max_new_tokens = max_new_tokens
         self.context: dict[str, Any] = {}
-        source = Path(__file__).resolve().parent
-        hashes = {
-            file.name: hashlib.sha256(file.read_bytes()).hexdigest()
-            for file in sorted(source.glob("*.py"))
-        }
-        try:
-            revision = subprocess.run(
-                ["git", "rev-parse", "HEAD"], cwd=source, capture_output=True, text=True, check=True
-            ).stdout.strip()
-        except (OSError, subprocess.CalledProcessError):
-            revision = None
+        revision, hashes = code_facts()
         self.facts = {
             "backend": "openrouter",
             "endpoint": ENDPOINT,
