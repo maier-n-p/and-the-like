@@ -44,6 +44,8 @@ The Claude/OpenRouter integration will be validated before study collection. The
 
 Technical validation will use a separate output directory and simulator seed 500. A four-turn timing check with one matched pair at each team size has 72 scheduled assistant-turns before retries. Its records will be used to check token usage, latency, and errors. Its behavioral outcomes are excluded from the study analysis.
 
+**Technical check record (21 December 2026).** The check ran before study collection, in `runs/validation`. It completed 4 episodes and 72 assistant-turns with no API errors, retries, or replies cut off at the token limit. Every reply returned `anthropic/claude-sonnet-5.5-20260928` from the Anthropic provider. The reported cost was USD 0.60. The check also showed first-turn completion at ceiling in both conditions: 1 of 1 for solo assistants and 8 of 8 for teams of eight. The study design was left unchanged after this observation.
+
 The run configuration will be recorded before data collection. The study will end when the 20 predefined episodes are complete. The report will identify any incomplete pairs, the reasons for early termination, and any resumed or repeated episodes.
 
 ## 5. Outcomes and analysis
