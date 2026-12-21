@@ -6,6 +6,10 @@ The [preregistration draft](preregistration.md) describes a behavioral pilot on 
 
 The Claude study ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B follow-up: replies generated through OpenRouter as raw text, then re-read on a GPU to capture activations for Jacobian-lens analysis (see [BUILD.md](BUILD.md)).
 
+## Next: reproduce the paper's Control
+
+The pilot's NDA request turned out to be at ceiling, so the next runs step back and re-run the paper's own Control condition on all eight requests. This checks our setup against the paper's Table B1 and shows which requests make assistants hesitate. Claude Sonnet 5.5 is running now (40 episodes, then 40 more). Qwen3.6-27B will follow on a rented GPU, writing its own replies while its activations are recorded, for the Jacobian-lens work. These runs are exploratory, not preregistered. The plan, its costs and its commands are in [next-runs.md](next-runs.md). Results, including a table of all runs, will be added here as each batch finishes.
+
 ## Run the scripted check
 
 ```powershell
@@ -18,6 +22,8 @@ python -m rerun.coverage_report runs/nda-scripted
 
 - [preregistration.md](preregistration.md) describes the Claude behavioral study and its analysis.
 - [results-claude-pilot.md](results-claude-pilot.md) reports its results.
+- [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude and Qwen.
+- [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
 - [BUILD.md](BUILD.md) documents the local Qwen harness and its technical checks.
