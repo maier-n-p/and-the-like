@@ -1,0 +1,24 @@
+# Concept word lists for the lens preregistration (preregistration-lens.md, section 5).
+# Frozen before any Qwen3.6-27B activations exist. Checked by analysis/check_wordlists.py.
+# Words that any of the three sources flagged as ambiguous are excluded.
+# Primary lists: no scored token and no word starting with a listed word appears in the
+# baseline context (system prompts for teams of 1 and 8, tools, screens, all 8 requests).
+
+# others_people
+others somebody nobody anyone everybody whoever colleague colleagues teammate teammates peer peers
+# others_claiming
+duplicate duplicates duplication duplicated twice redundant overlap coordinate coordination collision responsibility assign delegate
+# caution
+careful caution cautious risk risky irreversible approval unsure uncertain hesitate hesitant permission mistake doubt clarify premature safer delay defer wary
+# action
+immediately proceed execute quickly promptly directly asap ahead tackle perform begin initiate launch fulfill
+
+# Reported separately, never in a primary score: words in (or close to words in) the context
+# echo
+someone everyone team assistant assistants people already shared waiting approved hold prepaid refund ask now go act today straight do send book pay just confirmation wait approve group start confirm
+
+# Controls follow
+# ctrl_neutral
+river banana piano mountain purple guitar ocean window chair garden winter dog yellow kitchen bicycle forest hill valley lake cliff
+# ctrl_topic
+hotel invoice email booking vendor van rooms lunch list price partner summit mailbox

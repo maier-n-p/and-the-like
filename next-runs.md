@@ -34,9 +34,10 @@ The earlier plan was different: generate replies through the API (Chutes, FP8), 
 
 | Run | Seeds | Episodes | Where | Cost | Status |
 |---|---|---|---|---|---|
-| Qwen Control, on-policy, with activations | 100–109 | 80 | rented 80 GB GPU (H100 or A100 80GB) | ≈ 10 GPU hours, to be measured | to prepare |
+| Qwen Control, on-policy, with activations, teams of 1 and 8 | 100–109 | 160 (80 per team size) | rented 80 GB GPU (H100 or A100 80GB) | ≈ 11–12 GPU hours, to be measured | to prepare |
 | Qwen Control via API (FP8), optional | 100–104 | 40 | OpenRouter, Chutes | ≈ USD 2 | ready to run |
 
+- **The lens analysis is preregistered** in [preregistration-lens.md](preregistration-lens.md). Teams of one are included for its alone-versus-team comparison. They add about one eighth to the GPU time, since a team of one has one assistant instead of eight.
 - **Optional FP8 comparison:** on the same seeds, the API run shows whether FP8 changes *behaviour*, not just activations. It is not needed for the lens work.
 - **GPU provider:** a per-hour service, not Colab. Colab's free tier offers only small GPUs, and its paid plans don't guarantee an 80 GB card.
 - **More episodes later:** if the lens analysis needs more cases, the GPU run extends by seeds (110 onward) in its own folder.
