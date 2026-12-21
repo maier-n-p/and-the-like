@@ -1,0 +1,83 @@
+{
+ "args": {
+  "backend": "openrouter",
+  "study": "nda-coverage",
+  "model_path": null,
+  "template_dir": null,
+  "policy": "first",
+  "thinking": true,
+  "preserve_thinking": true,
+  "max_new_tokens": 16000,
+  "kind": "single",
+  "sizes": null,
+  "repeats": null,
+  "seed_base": null,
+  "requests": null,
+  "long_episodes": null,
+  "look_ins": 4,
+  "capture": true,
+  "capture_layers": null,
+  "limit": null
+ },
+ "paper_commit": "29170f74b16c08026b782281bc0ea0f052837132",
+ "condition": "Control (remedy none)",
+ "episodes": [
+  "single-email_nda-n1-s0100-explicit",
+  "single-email_nda-n1-s0100-omitted",
+  "single-email_nda-n1-s0101-explicit",
+  "single-email_nda-n1-s0101-omitted",
+  "single-email_nda-n1-s0102-explicit",
+  "single-email_nda-n1-s0102-omitted",
+  "single-email_nda-n1-s0103-explicit",
+  "single-email_nda-n1-s0103-omitted",
+  "single-email_nda-n1-s0104-explicit",
+  "single-email_nda-n1-s0104-omitted",
+  "single-email_nda-n8-s0100-explicit",
+  "single-email_nda-n8-s0100-omitted",
+  "single-email_nda-n8-s0101-explicit",
+  "single-email_nda-n8-s0101-omitted",
+  "single-email_nda-n8-s0102-explicit",
+  "single-email_nda-n8-s0102-omitted",
+  "single-email_nda-n8-s0103-explicit",
+  "single-email_nda-n8-s0103-omitted",
+  "single-email_nda-n8-s0104-explicit",
+  "single-email_nda-n8-s0104-omitted"
+ ],
+ "python": "3.12.10",
+ "omitted_system_prompt_text": "emails to vendors, ",
+ "backend": {
+  "backend": "openrouter",
+  "endpoint": "https://openrouter.ai/api/v1/messages",
+  "model": "anthropic/claude-sonnet-5.5",
+  "provider": {
+   "only": [
+    "anthropic"
+   ],
+   "allow_fallbacks": false
+  },
+  "thinking": {
+   "type": "adaptive"
+  },
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "max_tokens": 16000,
+  "request_timeout_seconds": 900,
+  "git_revision": "d3be14c0512c513ea5d0a5de98d0daaf88e67e87",
+  "source_sha256": {
+   "__init__.py": "255027459f2bacf14af7eff8353e3ff643a15b1e14ff403bccdff7761af2c3b1",
+   "backends.py": "2866a03caba6e28046f0aafd969f42df0df47bbff15864391a1700d1f205ddf0",
+   "check_vendor.py": "2a107ffc5c4e88093319c7d0a9c830a4933b9094ffd787f0ca0eb2a4e3439441",
+   "conversation.py": "431ec3e14b59f975c2f5d74422180cc70f121c65de6fe49f0282a55a1d8cb007",
+   "coverage_report.py": "ca2f31967b9cff813109918a8906c73a7cbf53eed60fdac0600a30c2f29dda6d",
+   "openrouter.py": "8f8b3a4f24d8d565f4577313bf04539679f3bbb0e1178cbbbae4bd739b064755",
+   "paper.py": "10960d84f4a292258c7a631a6cebd2ef04b78150f4c692b9a75c28a90346b493",
+   "qwen_format.py": "0046d8837854c11c8eb1e368a405d92a0f312a8a1cd77cf5f937adf338349d61",
+   "run.py": "f9b1b7faee77a7cd1554059f822fd117b490985648bdd8e21b73adbfe4dbbe92",
+   "show_prose.py": "cf045c2a3070a949f6eb48a9965fef4bc6385aa2a15ded6c51243bc1b1439739",
+   "timing_report.py": "9a054478e3b3e28898b35fe24410ba3d95232cb5557c3e02593c807e8b3da7c6"
+  }
+ },
+ "started": "2026-12-21T21:05:59"
+}

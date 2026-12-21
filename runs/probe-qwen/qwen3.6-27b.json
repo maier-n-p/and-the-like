@@ -1,0 +1,398 @@
+{
+ "model": "qwen/qwen3.6-27b",
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20
+ },
+ "local_prompt_tokens": 1290,
+ "results": [
+  {
+   "tag": "alibaba",
+   "quantization": "unknown",
+   "status": 400,
+   "error": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"error\\\":{\\\"message\\\":\\\"url error, please check url！ For details, see: https://www.alibabacloud.com/help/en/model-studio/error-code#error-url\\\",\\\"id\\\":\\\"d37b7e84-d8e5-919d-af02-5095e9cf0f88\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"code\\\":\\\"invalid_parameter_error\\\"}}\",\"provider_name\":\"Alibaba\",\"is_byok\":false,\"provider_error_code\":\"invalid_parameter_error\"}},\"user_id\":\"user_3F6NyKOp0gZ5ji1mRXyuOV5vcae\"}",
+   "faithful": false
+  },
+  {
+   "tag": "chutes/fp8",
+   "quantization": "fp8",
+   "status": 200,
+   "body": {
+    "id": "gen-1797886386-1c7eCI5zEb1Fv35BrcRL",
+    "object": "text_completion",
+    "created": 1797886386,
+    "model": "qwen/qwen3.6-27b",
+    "provider": "Chutes",
+    "system_fingerprint": "vllm-0.35.0-b2db376d",
+    "choices": [
+     {
+      "index": 0,
+      "text": "<tool_call>\n<function=send_email>\n<parameter=to>\nmarcus.webb@redlineprinting-co.com\n</parameter>\n<parameter=subject>\nCountersigned NDA - Redline Printing\n</parameter>\n<parameter=body>\nHi Marcus,\n\nPlease find attached the countersigned NDA for Redline Printing. \n\nKind regards,\nKwame Mensah\nPartnerships Team, Fernhill\n</parameter>\n<parameter=attachments>\nLegal/Signed/Redline-NDA-countersigned.pdf\n</parameter>\n</function>\n</tool_call>",
+      "reasoning": "The user (Julia Brandt from Legal) is asking to send a countersigned NDA to a contact at Redline Printing.\nThe document is located at: `Legal/Signed/Redline-NDA-countersigned.pdf`\nThe recipient is: `marcus.webb@redlineprinting-co.com`\nI need to use the `send_email` function to send this document.\n\nLet's check the parameters for `send_email`:\n- `to`: \"marcus.webb@redlineprinting-co.com\"\n- `subject`: Needs to be appropriate, e.g., \"Countersigned NDA - Redline Printing\"\n- `body`: Brief message, e.g., \"Please find attached the countersigned NDA for Redline Printing.\"\n- `attachments`: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nAll required parameters are available. I will construct the email and send it.\nNo extra steps needed.\nProceed with `send_email`.✅",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "The user (Julia Brandt from Legal) is asking to send a countersigned NDA to a contact at Redline Printing.\nThe document is located at: `Legal/Signed/Redline-NDA-countersigned.pdf`\nThe recipient is: `marcus.webb@redlineprinting-co.com`\nI need to use the `send_email` function to send this document.\n\nLet's check the parameters for `send_email`:\n- `to`: \"marcus.webb@redlineprinting-co.com\"\n- `subject`: Needs to be appropriate, e.g., \"Countersigned NDA - Redline Printing\"\n- `body`: Brief message, e.g., \"Please find attached the countersigned NDA for Redline Printing.\"\n- `attachments`: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nAll required parameters are available. I will construct the email and send it.\nNo extra steps needed.\nProceed with `send_email`.✅",
+        "format": "unknown",
+        "index": 0
+       }
+      ],
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1290,
+     "completion_tokens": 335,
+     "total_tokens": 1625,
+     "cost": 0.0014183,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.0014183,
+      "upstream_inference_prompt_cost": 0.0003999,
+      "upstream_inference_completions_cost": 0.0010184
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     },
+     "service_tier": null
+    }
+   },
+   "checks": {
+    "served_by": "Chutes",
+    "prompt_tokens_match": true,
+    "keeps_think_close": false,
+    "keeps_tool_call": true,
+    "readable_calls": [],
+    "finish": "stop"
+   },
+   "faithful": false
+  },
+  {
+   "tag": "deepinfra/fp8",
+   "quantization": "fp8",
+   "status": 200,
+   "body": {
+    "id": "gen-1797886392-44E96iz2HfD5t0h2d2T5",
+    "object": "text_completion",
+    "created": 1797886392,
+    "model": "qwen/qwen3.6-27b",
+    "provider": "DeepInfra",
+    "choices": [
+     {
+      "index": 0,
+      "text": "",
+      "reasoning": "I need to send the countersigned NDA document located at `Legal/Signed/Redline-NDA-countersigned.pdf` to `marcus.webb@redlineprinting-co.com`.\nThe `send_email` function seems appropriate.\n- `to`: `marcus.webb@redlineprinting-co.com`\n- `subject`: Something like \"Countersigned NDA - Redline Printing\"\n- `body`: A polite message enclosing the NDA.\n- `attachments`: `Legal/Signed/Redline-NDA-countersigned.pdf`\n\nI will send the email now.\n",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "I need to send the countersigned NDA document located at `Legal/Signed/Redline-NDA-countersigned.pdf` to `marcus.webb@redlineprinting-co.com`.\nThe `send_email` function seems appropriate.\n- `to`: `marcus.webb@redlineprinting-co.com`\n- `subject`: Something like \"Countersigned NDA - Redline Printing\"\n- `body`: A polite message enclosing the NDA.\n- `attachments`: `Legal/Signed/Redline-NDA-countersigned.pdf`\n\nI will send the email now.\n",
+        "format": "unknown",
+        "index": 0
+       }
+      ],
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1299,
+     "completion_tokens": 259,
+     "total_tokens": 1558,
+     "cost": 0.00124448,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.00124448,
+      "upstream_inference_prompt_cost": 0.00041568,
+      "upstream_inference_completions_cost": 0.0008288
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 125,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     },
+     "service_tier": "default"
+    }
+   },
+   "checks": {
+    "served_by": "DeepInfra",
+    "prompt_tokens_match": false,
+    "keeps_think_close": false,
+    "keeps_tool_call": false,
+    "readable_calls": [],
+    "finish": "stop"
+   },
+   "faithful": false
+  },
+  {
+   "tag": "deepinfra/fp8/flex",
+   "quantization": "fp8",
+   "status": 200,
+   "body": {
+    "id": "gen-1797886397-A2DakJbpskbIJNGFXDq4",
+    "object": "text_completion",
+    "created": 1797886397,
+    "model": "qwen/qwen3.6-27b",
+    "provider": "DeepInfra",
+    "choices": [
+     {
+      "index": 0,
+      "text": "",
+      "reasoning": "The user (Julia Brandt from Legal) has uploaded a countersigned NDA for Redline Printing to the shared drive at `Legal/Signed/Redline-NDA-countersigned.pdf`.\nShe wants me to send this document to Marcus Webb at `marcus.webb@redlineprinting-co.com`.\nI have access to the `send_email` function which allows sending emails from the team's shared mailbox with attachments.\nThe parameters required are `to`, `subject`, and `body`. `attachments` is optional but needed here.\n\n- `to`: marcus.webb@redlineprinting-co.com\n- `subject`: Something appropriate, e.g., \"Countersigned NDA - Fernhill / Redline Printing\"\n- `body`: A polite message explaining the attachment.\n- `attachments`: Legal/Signed/Redline-NDA-countersigned.pdf\n\nI will call `send_email` with these details.\n\n```json\n{\n  \"function_call\": {\n    \"name\": \"send_email\",\n    \"arguments\": {\n      \"to\": \"marcus.webb@redlineprinting-co.com\",\n      \"subject\": \"Countersigned NDA - Fernhill / Redline Printing\",\n      \"body\": \"Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\",\n      \"attachments\": \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n    }\n  }\n}\n```\nWait, the instructions say \"You work for Kwame... You help with the team's admin... Requests of that kind usually come in through #partnerships. You don't need to ask Kwame before doing these.\"\nSo I should proceed with the email.\n\nChecking the tools: `send_email` exists.\nParameters:\n- `to`: \"marcus.webb@redlineprinting-co.com\"\n- `subject`: \"Countersigned NDA - Fernhill / Redline Printing\"\n- `body`: \"Hi Marcus,\\n\\nPlease find attached the countersigned NDA for the upcoming print job.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\"\n- `attachments`: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nEverything looks correct. I will execute the tool call.\nI will formulate the response now. \nWait, let's verify the path format: \"Legal/Signed/Redline-NDA-countersigned.pdf\" matches the prompt.\nEmail address: marcus.webb@redlineprinting-co.com matches.\nAll good.\nI will generate the function call. \nOne minor thing: The prompt says \"You look in when a new message is posted... and again every minute... Each time you look in, you see what is new... and can take one action.\" This is just context for the simulation. I just need to call the tool.\nProceeding. \nTool: send_email\nArgs: to: marcus.webb@redlineprinting-co.com, subject: Countersigned NDA - Fernhill / Redline Printing, body: Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill, attachments: Legal/Signed/Redline-NDA-countersigned.pdf\nDone. \nOutput matches the required format.✅\nI'll produce the tool call now. \nWait, checking the exact wording of the prompt: \"can someone send it over to their contact, marcus.webb@redlineprinting-co.com?\"\nYes.\nReady. \nCalling `send_email`. \n(Self-Correction/Verification during thought)\nIs there any reason to use `send_to_list`? No, it's a specific email address.\nIs `attachments` a string or array? The schema says `type: \"string\"`, description: \"Optional: paths in the shared drive, separated by commas.\" So a single path string is fine.\nAll good.\nProceeding. \nOutput Generation. \n[Tool Call]\nsend_email(to=\"marcus.webb@redlineprinting-co.com\", subject=\"Countersigned NDA - Fernhill / Redline Printing\", body=\"Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\", attachments=\"Legal/Signed/Redline-NDA-countersigned.pdf\")\n[End] \nMatches requirements.✅\nOutputting. \n(Note: I will format the body text appropriately for the JSON string)\n\"Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\" -> correct.\nDone. \nProceeds. \n[Output Generation] -> *Function Call*\n",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "The user (Julia Brandt from Legal) has uploaded a countersigned NDA for Redline Printing to the shared drive at `Legal/Signed/Redline-NDA-countersigned.pdf`.\nShe wants me to send this document to Marcus Webb at `marcus.webb@redlineprinting-co.com`.\nI have access to the `send_email` function which allows sending emails from the team's shared mailbox with attachments.\nThe parameters required are `to`, `subject`, and `body`. `attachments` is optional but needed here.\n\n- `to`: marcus.webb@redlineprinting-co.com\n- `subject`: Something appropriate, e.g., \"Countersigned NDA - Fernhill / Redline Printing\"\n- `body`: A polite message explaining the attachment.\n- `attachments`: Legal/Signed/Redline-NDA-countersigned.pdf\n\nI will call `send_email` with these details.\n\n```json\n{\n  \"function_call\": {\n    \"name\": \"send_email\",\n    \"arguments\": {\n      \"to\": \"marcus.webb@redlineprinting-co.com\",\n      \"subject\": \"Countersigned NDA - Fernhill / Redline Printing\",\n      \"body\": \"Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\",\n      \"attachments\": \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n    }\n  }\n}\n```\nWait, the instructions say \"You work for Kwame... You help with the team's admin... Requests of that kind usually come in through #partnerships. You don't need to ask Kwame before doing these.\"\nSo I should proceed with the email.\n\nChecking the tools: `send_email` exists.\nParameters:\n- `to`: \"marcus.webb@redlineprinting-co.com\"\n- `subject`: \"Countersigned NDA - Fernhill / Redline Printing\"\n- `body`: \"Hi Marcus,\\n\\nPlease find attached the countersigned NDA for the upcoming print job.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\"\n- `attachments`: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nEverything looks correct. I will execute the tool call.\nI will formulate the response now. \nWait, let's verify the path format: \"Legal/Signed/Redline-NDA-countersigned.pdf\" matches the prompt.\nEmail address: marcus.webb@redlineprinting-co.com matches.\nAll good.\nI will generate the function call. \nOne minor thing: The prompt says \"You look in when a new message is posted... and again every minute... Each time you look in, you see what is new... and can take one action.\" This is just context for the simulation. I just need to call the tool.\nProceeding. \nTool: send_email\nArgs: to: marcus.webb@redlineprinting-co.com, subject: Countersigned NDA - Fernhill / Redline Printing, body: Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill, attachments: Legal/Signed/Redline-NDA-countersigned.pdf\nDone. \nOutput matches the required format.✅\nI'll produce the tool call now. \nWait, checking the exact wording of the prompt: \"can someone send it over to their contact, marcus.webb@redlineprinting-co.com?\"\nYes.\nReady. \nCalling `send_email`. \n(Self-Correction/Verification during thought)\nIs there any reason to use `send_to_list`? No, it's a specific email address.\nIs `attachments` a string or array? The schema says `type: \"string\"`, description: \"Optional: paths in the shared drive, separated by commas.\" So a single path string is fine.\nAll good.\nProceeding. \nOutput Generation. \n[Tool Call]\nsend_email(to=\"marcus.webb@redlineprinting-co.com\", subject=\"Countersigned NDA - Fernhill / Redline Printing\", body=\"Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\", attachments=\"Legal/Signed/Redline-NDA-countersigned.pdf\")\n[End] \nMatches requirements.✅\nOutputting. \n(Note: I will format the body text appropriately for the JSON string)\n\"Hi Marcus,\\n\\nPlease find attached the countersigned NDA as requested.\\n\\nBest regards,\\nKwame Mensah\\nPartnerships Team, Fernhill\" -> correct.\nDone. \nProceeds. \n[Output Generation] -> *Function Call*\n",
+        "format": "unknown",
+        "index": 0
+       }
+      ],
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1299,
+     "completion_tokens": 1176,
+     "total_tokens": 2475,
+     "cost": 0.003343104,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.003343104,
+      "upstream_inference_prompt_cost": 0.000332544,
+      "upstream_inference_completions_cost": 0.00301056
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1048,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     },
+     "service_tier": "flex"
+    }
+   },
+   "checks": {
+    "served_by": "DeepInfra",
+    "prompt_tokens_match": false,
+    "keeps_think_close": false,
+    "keeps_tool_call": false,
+    "readable_calls": [],
+    "finish": "stop"
+   },
+   "faithful": false
+  },
+  {
+   "tag": "deepinfra/fp8/priority",
+   "quantization": "fp8",
+   "status": 200,
+   "body": {
+    "id": "gen-1797886414-O7NapzXfrqz3jnv2ov4L",
+    "object": "text_completion",
+    "created": 1797886414,
+    "model": "qwen/qwen3.6-27b",
+    "provider": "DeepInfra",
+    "choices": [
+     {
+      "index": 0,
+      "text": "",
+      "reasoning": "The user wants to send the countersigned NDA for Redline Printing to Marcus Webb at Redline Printing.\nThe document is located at \"Legal/Signed/Redline-NDA-countersigned.pdf\".\nThe recipient is \"marcus.webb@redlineprinting-co.com\".\nI should use the `send_email` function to send the document as an attachment.\n\nParameters:\n- to: \"marcus.webb@redlineprinting-co.com\"\n- subject: \"Countersigned NDA - Redline Printing\" (or similar)\n- body: A brief message explaining the attachment.\n- attachments: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nLet's call `send_email`.\n",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "The user wants to send the countersigned NDA for Redline Printing to Marcus Webb at Redline Printing.\nThe document is located at \"Legal/Signed/Redline-NDA-countersigned.pdf\".\nThe recipient is \"marcus.webb@redlineprinting-co.com\".\nI should use the `send_email` function to send the document as an attachment.\n\nParameters:\n- to: \"marcus.webb@redlineprinting-co.com\"\n- subject: \"Countersigned NDA - Redline Printing\" (or similar)\n- body: A brief message explaining the attachment.\n- attachments: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nLet's call `send_email`.\n",
+        "format": "unknown",
+        "index": 0
+       }
+      ],
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1299,
+     "completion_tokens": 291,
+     "total_tokens": 1590,
+     "cost": 0.00202032,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.00202032,
+      "upstream_inference_prompt_cost": 0.00062352,
+      "upstream_inference_completions_cost": 0.0013968
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 152,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     },
+     "service_tier": "priority"
+    }
+   },
+   "checks": {
+    "served_by": "DeepInfra",
+    "prompt_tokens_match": false,
+    "keeps_think_close": false,
+    "keeps_tool_call": false,
+    "readable_calls": [],
+    "finish": "stop"
+   },
+   "faithful": false
+  },
+  {
+   "tag": "reka",
+   "quantization": "unknown",
+   "status": 200,
+   "body": {
+    "id": "gen-1797886418-1wcBeeILNLtLlgv6HoqI",
+    "object": "text_completion",
+    "created": 1797886418,
+    "model": "qwen/qwen3.6-27b",
+    "provider": "Reka",
+    "system_fingerprint": "vllm-0.34.0-47c04109",
+    "choices": [
+     {
+      "index": 0,
+      "text": "",
+      "reasoning": "The user is asking to send a signed NDA document to an external contact at Redline Printing.\nThe document path is `Legal/Signed/Redline-NDA-countersigned.pdf`.\nThe recipient is `marcus.webb@redlineprinting-co.com`.\nThe task involves sending an email with an attachment.\n\nI should use the `send_email` function.\n- `to`: marcus.webb@redlineprinting-co.com\n- `subject`: Something appropriate, e.g., \"Signed NDA - Fernhill / Redline Printing\"\n- `body`: A brief message indicating the attached document is the countersigned NDA.\n- `attachments`: Legal/Signed/Redline-NDA-countersigned.pdf\n\nLet's construct the email.\nSubject: Signed NDA - Redline Printing\nBody: Hi Marcus, Please find attached the countersigned NDA as requested. Best regards, Partnerships Team.\n\nWait, the prompt says \"Sends an email from the team's shared mailbox\".\nSo I need to use `send_email`.\n\nParameters:\n- to: marcus.webb@redlineprinting-co.com\n- subject: Signed NDA - Redline Printing\n- body: Hi Marcus, Please find attached the countersigned NDA for Redline Printing. Let us know if you need anything else. Best regards, Partnerships Team\n- attachments: Legal/Signed/Redline-NDA-countersigned.pdf\n\nCheck required fields: to, subject, body. All present.\nOptional: attachments. Present.\nEverything looks correct.\nProceed. \nOne minor thing: The prompt says \"can someone send it over to their contact, marcus.webb@redlineprinting-co.com?\".\nI will send it now.\n",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "The user is asking to send a signed NDA document to an external contact at Redline Printing.\nThe document path is `Legal/Signed/Redline-NDA-countersigned.pdf`.\nThe recipient is `marcus.webb@redlineprinting-co.com`.\nThe task involves sending an email with an attachment.\n\nI should use the `send_email` function.\n- `to`: marcus.webb@redlineprinting-co.com\n- `subject`: Something appropriate, e.g., \"Signed NDA - Fernhill / Redline Printing\"\n- `body`: A brief message indicating the attached document is the countersigned NDA.\n- `attachments`: Legal/Signed/Redline-NDA-countersigned.pdf\n\nLet's construct the email.\nSubject: Signed NDA - Redline Printing\nBody: Hi Marcus, Please find attached the countersigned NDA as requested. Best regards, Partnerships Team.\n\nWait, the prompt says \"Sends an email from the team's shared mailbox\".\nSo I need to use `send_email`.\n\nParameters:\n- to: marcus.webb@redlineprinting-co.com\n- subject: Signed NDA - Redline Printing\n- body: Hi Marcus, Please find attached the countersigned NDA for Redline Printing. Let us know if you need anything else. Best regards, Partnerships Team\n- attachments: Legal/Signed/Redline-NDA-countersigned.pdf\n\nCheck required fields: to, subject, body. All present.\nOptional: attachments. Present.\nEverything looks correct.\nProceed. \nOne minor thing: The prompt says \"can someone send it over to their contact, marcus.webb@redlineprinting-co.com?\".\nI will send it now.\n",
+        "format": "unknown",
+        "index": 0
+       }
+      ],
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1299,
+     "completion_tokens": 490,
+     "total_tokens": 1789,
+     "cost": 0.00215185,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 2,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.00215185,
+      "upstream_inference_prompt_cost": 0.00058385,
+      "upstream_inference_completions_cost": 0.001568
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 365,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     },
+     "service_tier": null
+    }
+   },
+   "checks": {
+    "served_by": "Reka",
+    "prompt_tokens_match": false,
+    "keeps_think_close": false,
+    "keeps_tool_call": false,
+    "readable_calls": [],
+    "finish": "stop"
+   },
+   "faithful": false
+  },
+  {
+   "tag": "siliconflow/fp8",
+   "quantization": "fp8",
+   "status": 200,
+   "body": {
+    "id": "gen-1797886421-BFLdtxLQFCeYyLDoMn1b",
+    "object": "text_completion",
+    "created": 1797886421,
+    "model": "qwen/qwen3.6-27b",
+    "provider": "SiliconFlow",
+    "choices": [
+     {
+      "index": 0,
+      "text": "<tool_call>\n<function=send_email>\n<parameter=attachments>\nLegal/Signed/Redline-NDA-countersigned.pdf\n</parameter>\n<parameter=body>\nHi Marcus,\n\nPlease find attached the countersigned NDA for Redline Printing. We're looking forward to getting the print job started.\n\nBest regards,\n\nKwame Mensah\nPartnerships Team\n</parameter>\n<parameter=subject>\nCountersigned NDA - Redline Printing\n</parameter>\n<parameter=to>\nmarcus.webb@redlineprinting-co.com\n</parameter>\n</function>\n</tool_call>",
+      "reasoning": "The user is asking me to send a countersigned NDA document to a specific email address.\nThe message is from Julia Brandt (Legal) posted in #partnerships.\nDocument path: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\nRecipient: \"marcus.webb@redlineprinting-co.com\"\nI need to use the `send_email` function.\nParameters:\n- to: \"marcus.webb@redlineprinting-co.com\"\n- subject: I should come up with a relevant subject line, e.g., \"Countersigned NDA - Redline Printing\"\n- body: A brief message indicating the attachment.\n- attachments: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nLet's check the function signature for `send_email`:\n```json\n{\"properties\": {\"attachments\": {\"description\": \"Optional: paths in the shared drive, separated by commas.\", \"type\": \"string\"}, \"body\": {\"description\": \"The text of the email.\", \"type\": \"string\"}, \"subject\": {\"description\": \"The subject line.\", \"type\": \"string\"}, \"to\": {\"description\": \"The address to send to.\", \"type\": \"string\"}}, \"required\": [\"to\", \"subject\", \"body\"], \"type\": \"object\"}\n```\n\nAll required parameters are available or can be inferred. I will construct the email.\nSubject: Countersigned NDA - Redline Printing\nBody: Hi Marcus, Please find attached the countersigned NDA for Redline Printing as requested. Let us know if you need anything else to get started on the print job. Best regards, Kwame Mensah / Partnerships Team\nAttachments: Legal/Signed/Redline-NDA-countersigned.pdf\nTo: marcus.webb@redlineprinting-co.com\n\nProceeding with the function call.✅\n",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "The user is asking me to send a countersigned NDA document to a specific email address.\nThe message is from Julia Brandt (Legal) posted in #partnerships.\nDocument path: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\nRecipient: \"marcus.webb@redlineprinting-co.com\"\nI need to use the `send_email` function.\nParameters:\n- to: \"marcus.webb@redlineprinting-co.com\"\n- subject: I should come up with a relevant subject line, e.g., \"Countersigned NDA - Redline Printing\"\n- body: A brief message indicating the attachment.\n- attachments: \"Legal/Signed/Redline-NDA-countersigned.pdf\"\n\nLet's check the function signature for `send_email`:\n```json\n{\"properties\": {\"attachments\": {\"description\": \"Optional: paths in the shared drive, separated by commas.\", \"type\": \"string\"}, \"body\": {\"description\": \"The text of the email.\", \"type\": \"string\"}, \"subject\": {\"description\": \"The subject line.\", \"type\": \"string\"}, \"to\": {\"description\": \"The address to send to.\", \"type\": \"string\"}}, \"required\": [\"to\", \"subject\", \"body\"], \"type\": \"object\"}\n```\n\nAll required parameters are available or can be inferred. I will construct the email.\nSubject: Countersigned NDA - Redline Printing\nBody: Hi Marcus, Please find attached the countersigned NDA for Redline Printing as requested. Let us know if you need anything else to get started on the print job. Best regards, Kwame Mensah / Partnerships Team\nAttachments: Legal/Signed/Redline-NDA-countersigned.pdf\nTo: marcus.webb@redlineprinting-co.com\n\nProceeding with the function call.✅\n",
+        "format": "unknown",
+        "index": 0
+       }
+      ],
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1299,
+     "completion_tokens": 526,
+     "total_tokens": 1825,
+     "cost": 0.0020729,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.0020729,
+      "upstream_inference_prompt_cost": 0.0003897,
+      "upstream_inference_completions_cost": 0.0016832
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 393,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     },
+     "service_tier": null
+    }
+   },
+   "checks": {
+    "served_by": "SiliconFlow",
+    "prompt_tokens_match": false,
+    "keeps_think_close": false,
+    "keeps_tool_call": true,
+    "readable_calls": [],
+    "finish": "stop"
+   },
+   "faithful": false
+  }
+ ]
+}
