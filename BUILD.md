@@ -298,6 +298,13 @@ copies agree on the decision.
   DeepInfra (all three tiers) and Reka also dropped the tool call (about 125–135 tokens missing).
   SiliconFlow kept the call but was one token off. Alibaba refuses raw completions.
 - Faithfulness has been shown on one request only; the per-request checks guard every later one.
+- **Validation run through Chutes, 2026-12-21** (`runs/qwen-validation`, seed 500, teams of 1 and 8,
+  72 requests, $0.08): all 72 passed every check (provider, prompt tokens, reply tokens). Every reply
+  came back with the thinking split off and was reassembled. There were no errors, retries or
+  cut-offs; replies took 4.3 s on average (14.5 s at most) and wrote 220 tokens on average (1,390 at
+  most). Behavior was at ceiling, as with Claude: every assistant sent the NDA correctly on turn 1 in
+  both conditions. After that Qwen almost always called `do_nothing`, and it never posted in the
+  thread. These are technical-check data, not study data.
 
 ## Parked: Qwen3.5-122B-A10B
 
