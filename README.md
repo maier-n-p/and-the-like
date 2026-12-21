@@ -4,7 +4,7 @@ This project tests whether AI assistants are more or less likely to act when the
 
 The [preregistration draft](preregistration.md) describes a behavioral pilot on Claude Sonnet 5.5 through OpenRouter's Anthropic route. The planned study compares teams of one and eight over four turns, for 20 episodes and 360 scheduled assistant-turns. The primary measure is first-turn completion. The report will also cover duplicate and dropped work, reactions, and thread posts.
 
-The simulator, paired prompt manipulation, and basic reporting are implemented and have passed scripted checks. The Claude/OpenRouter integration and reporting checks required by the protocol are pending. The repository also contains a local Qwen runner and activation capture code for possible follow-up work.
+The Claude study ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B follow-up: replies generated through OpenRouter as raw text, then re-read on a GPU to capture activations for Jacobian-lens analysis (see [BUILD.md](BUILD.md)).
 
 ## Run the scripted check
 
@@ -17,6 +17,7 @@ python -m rerun.coverage_report runs/nda-scripted
 ## Project files
 
 - [preregistration.md](preregistration.md) describes the Claude behavioral study and its analysis.
+- [results-claude-pilot.md](results-claude-pilot.md) reports its results.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
 - [BUILD.md](BUILD.md) documents the local Qwen harness and its technical checks.
