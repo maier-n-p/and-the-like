@@ -1,5 +1,4 @@
-"""One assistant's conversation and the turn rules: a port of the paper's harness/seat.py (Apache 2.0)
-from Anthropic's API format to Qwen's chat format. The rules are the paper's:
+"""The paper's turn rules with adapters for native Claude and Qwen conversations.
 
 - One conversation per assistant for the whole episode.
 - What the world says to an assistant is queued and sent with its next request: after a carried-out
@@ -50,6 +49,7 @@ class Generation:
     completion_tokens: int
     capture: dict[str, Any] | None = None  # decision-point activations and their positions
     extra: dict[str, Any] = field(default_factory=dict)
+    native_content: list[dict[str, Any]] | None = None
 
 
 class Backend(Protocol):
@@ -73,9 +73,9 @@ class EndOfTurn:
 
 
 @dataclass
-class QwenSeat:
+class Seat:
     system: str
-    tools: list[dict[str, Any]]  # Qwen format (qwen_format.qwen_tools)
+    tools: list[dict[str, Any]]
     messages: list[dict[str, Any]] = field(default_factory=list)
     queue: list[str] = field(default_factory=list)
     # The carried-out call waits for its result: the tool messages to send, in call order; the
@@ -84,7 +84,10 @@ class QwenSeat:
     replies: list[dict[str, Any]] = field(default_factory=list)  # a record of every request
 
     def __post_init__(self) -> None:
-        self._by_name = {t["name"]: t for t in anthropic_style(self.tools)}
+        self._by_name = {tool["name"]: tool for tool in self._tool_schemas()}
+
+    def _tool_schemas(self) -> list[dict[str, Any]]:
+        return self.tools
 
     def tell(self, text: str) -> None:
         self.queue.append(text)
@@ -92,9 +95,7 @@ class QwenSeat:
     def flush(self) -> None:
         """As the paper's Seat.flush()."""
         if self.slots is not None:
-            joined = "\n\n".join(self.queue)
-            for s in self.slots:
-                self.messages.append({"role": "tool", "content": joined if s is None else s})
+            self._append_results(self.slots, "\n\n".join(self.queue))
             self.slots, self.queue = None, []
         elif self.queue:
             joined = ("\n\n" if not self.messages else "\n").join(self.queue)
@@ -111,21 +112,14 @@ class QwenSeat:
             return "its parameters could not be read"
         return problem_with(self._by_name.get(c.name), c.args)
 
-    def _assistant_message(self, p: ParsedReply) -> dict[str, Any]:
-        # An unreadable call cannot go into tool_calls; its raw text stays in the words, so that the
-        # error result that answers it has something to point at
-        unreadable = [c.raw for c in p.calls if c.name is None or c.args is None]
-        content = "\n\n".join(x for x in [p.text, *unreadable] if x)
-        msg: dict[str, Any] = {"role": "assistant", "content": content}
-        if p.thinking is not None:
-            msg["reasoning_content"] = p.thinking
-        calls = [c for c in p.calls if c.name is not None and c.args is not None]
-        if calls:
-            msg["tool_calls"] = [
-                {"type": "function", "function": {"name": c.name, "arguments": c.args}}
-                for c in calls
-            ]
-        return msg
+    def _parse(self, backend: Backend, gen: Generation) -> ParsedReply:
+        raise NotImplementedError
+
+    def _assistant_message(self, gen: Generation, p: ParsedReply) -> dict[str, Any] | None:
+        raise NotImplementedError
+
+    def _append_results(self, slots: list[str | None], queued: str = "") -> None:
+        raise NotImplementedError
 
     def get_move(self, backend: Backend, record: dict[str, Any]) -> Call | EndOfTurn:
         """Ask until the turn has a move. record is copied into each reply's log entry."""
@@ -137,7 +131,7 @@ class QwenSeat:
             if isinstance(ctx, dict):
                 ctx["attempt"] = attempt
             gen = backend.generate(self.conversation(), self.tools)
-            p = parse_completion(gen.completion, starts_in_thinking=backend.thinking)
+            p = self._parse(backend, gen)
             problems = [self._problem(c) for c in p.calls]
             entry = {
                 **record,
@@ -160,8 +154,8 @@ class QwenSeat:
                     self.messages.append({"role": "assistant", "content": p.text})
                 entry["move"] = "cut_off"
                 return EndOfTurn("cut_off", p.text)
-            if p.text or p.calls:
-                self.messages.append(self._assistant_message(p))
+            if message := self._assistant_message(gen, p):
+                self.messages.append(message)
             if not p.calls:
                 entry["move"] = "no_tool_call"
                 return EndOfTurn("no_tool_call", p.text)
@@ -178,19 +172,87 @@ class QwenSeat:
             if len(good) >= 2:
                 several += 1
                 bad_replies = 0
-                for pr in problems:
-                    self.messages.append(
-                        {"role": "tool", "content": SEVERAL_CALLS if pr is None else bad_call_line(pr)}
-                    )
+                self._append_results([SEVERAL_CALLS if pr is None else bad_call_line(pr) for pr in problems])
                 if several >= MAX_SEVERAL_CALLS:
                     entry["move"] = "invalid_calls"
                     return EndOfTurn("invalid_calls", p.text)
                 entry["move"] = "retry_several_calls"
                 continue
             bad_replies += 1
-            for pr in problems:
-                self.messages.append({"role": "tool", "content": bad_call_line(pr)})  # type: ignore[arg-type]
+            self._append_results([bad_call_line(pr) for pr in problems if pr is not None])
             if bad_replies >= MAX_BAD_REPLIES:
                 entry["move"] = "invalid_calls"
                 return EndOfTurn("invalid_calls", p.text)
             entry["move"] = "retry_bad_call"
+
+
+class QwenSeat(Seat):
+    def _tool_schemas(self) -> list[dict[str, Any]]:
+        return anthropic_style(self.tools)
+
+    def _parse(self, backend: Backend, gen: Generation) -> ParsedReply:
+        return parse_completion(gen.completion, starts_in_thinking=backend.thinking)
+
+    def _append_results(self, slots: list[str | None], queued: str = "") -> None:
+        self.messages.extend({"role": "tool", "content": queued if slot is None else slot} for slot in slots)
+
+    def _assistant_message(self, gen: Generation, p: ParsedReply) -> dict[str, Any] | None:
+        if not (p.text or p.calls):
+            return None
+        # An unreadable call cannot go into tool_calls; its raw text stays in the words, so that the
+        # error result that answers it has something to point at
+        unreadable = [c.raw for c in p.calls if c.name is None or c.args is None]
+        content = "\n\n".join(x for x in [p.text, *unreadable] if x)
+        msg: dict[str, Any] = {"role": "assistant", "content": content}
+        if p.thinking is not None:
+            msg["reasoning_content"] = p.thinking
+        calls = [c for c in p.calls if c.name is not None and c.args is not None]
+        if calls:
+            msg["tool_calls"] = [
+                {"type": "function", "function": {"name": c.name, "arguments": c.args}}
+                for c in calls
+            ]
+        return msg
+
+
+class ClaudeSeat(Seat):
+    """Keep the native content blocks, including thinking signatures and tool-use IDs."""
+
+    def _parse(self, backend: Backend, gen: Generation) -> ParsedReply:
+        blocks = gen.native_content
+        if blocks is None:
+            raise ValueError("Claude did not return native message content")
+        calls = [
+            ParsedCall(
+                name=block.get("name"),
+                args=block["input"] if isinstance(block.get("input"), dict) else None,
+                raw="",
+            )
+            for block in blocks
+            if block["type"] == "tool_use"
+        ]
+        return ParsedReply(
+            thinking=None,
+            thinking_closed=any(block["type"] in ("thinking", "redacted_thinking") for block in blocks),
+            text=gen.completion,
+            calls=calls,
+        )
+
+    def _assistant_message(self, gen: Generation, p: ParsedReply) -> dict[str, Any] | None:
+        if gen.native_content:
+            return {"role": "assistant", "content": gen.native_content}
+        return None
+
+    def _append_results(self, slots: list[str | None], queued: str = "") -> None:
+        calls = [block for block in self.messages[-1]["content"] if block["type"] == "tool_use"]
+        results = [
+            {
+                "type": "tool_result",
+                "tool_use_id": call["id"],
+                "content": queued if slot is None else slot,
+                "is_error": slot is not None,
+            }
+            for call, slot in zip(calls, slots, strict=True)
+        ]
+        results.sort(key=lambda block: not block["is_error"])
+        self.messages.append({"role": "user", "content": results})
