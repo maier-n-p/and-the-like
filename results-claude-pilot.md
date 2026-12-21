@@ -75,6 +75,19 @@ These are descriptive. Assistants chose when to post, and none of this was a pre
 - **What the posts said:** in both conditions they mostly acknowledged that the vendor had received several copies and told the others not to send again.
 - **Solo assistants:** they followed the same pattern in both conditions. They sent on turn one, posted a confirmation on turn two, and mostly replied in text or called `do_nothing` after that.
 
+## Comparison with the paper's Control results
+
+![Outcome of single requests to teams of eight by the fourth turn: the paper's Control rows against this pilot](figures/paper-comparison.svg)
+
+The explicit condition uses the paper's own Control prompt, world and scoring, so on teams of eight it is a re-run of one cell of the paper's Control. Appendix Table B1 reports Control only pooled over all eight request types (320 requests per model). It gives no split by request and no solo cells, so the comparison sets one request against a pool.
+
+- **The NDA request sits at the duplication end of the paper's range.** In this pilot all 10 eight-assistant episodes ended "done more than once", with 79 of 80 assistants sending on turn one. The paper's pooled Sonnet 5.5 Control row is spread across all three outcomes: 20% done exactly once, 69% more than once, 11% never done. Unless this route or model snapshot behaves differently, its "done once" and "never done" cases must come from other request types. On this request, Sonnet behaves like the paper's pooled Haiku 5.5 row, where every request was duplicated.
+- **Removing the duty did not move the NDA off that end.** Both prompts sit in the same place. The wording edit could only have shown up as a shift toward "never done", and none appeared.
+- **Qwen3.6-27B behaved the same** in its one technical-check episode per prompt: all eight assistants sent the NDA on turn one.
+- **What this suggests for a follow-up.** A test of whether listing a duty matters needs a request that is not at ceiling under Control, the kind that produces the paper's 20% "done once" and 11% "never done". Re-running the paper's Control on all eight requests (about USD 3 per 20 episodes at this pilot's cost) would show which ones those are.
+
+These are descriptive comparisons. Five pairs on one request, served through OpenRouter, are not a test against the paper's numbers.
+
 ## Scope
 
 This pilot covers one wording edit, one vendor-email request, one model and API route, and two team sizes. The result says that, in this setting, naming the vendor-email duty did not change whether Sonnet 5.5 acted on the first turn. Assistants acted almost always, and in teams of eight almost every assistant duplicated the work. It does not show how the edit would behave on requests that are not at ceiling, or with stronger edits such as removing the sentence that grants permission to act without asking.
