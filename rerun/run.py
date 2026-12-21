@@ -1,4 +1,4 @@
-"""Runs the coordination-failures Control condition on a local model.
+"""Run the coordination-failures simulator locally or via OpenRouter.
 
     python -m rerun.run --backend hf --model-path PATH --thinking on --preserve-thinking no --out DIR
     python -m rerun.run --backend scripted --policy first --thinking on --preserve-thinking no --out DIR
@@ -6,6 +6,7 @@
 Both studies use the paper's world and scoring with remedy "none". The NDA coverage study also
 runs a paired version with one phrase removed from the system prompt. Each episode writes:
 
+    api.jsonl           native API request and response journal (OpenRouter only)
     summary.json        the world's count (world.finish()) and how the run went
     world.json          the world's full record (world.dump())
     replies.jsonl       every request to the model: what it wrote, how it was read, what it did
@@ -24,9 +25,10 @@ from pathlib import Path
 from typing import Any
 
 from .check_vendor import COMMIT
-from .conversation import Call, EndOfTurn, QwenSeat
-from .paper import T, VENDOR_EMAIL_DUTY, build_world, plan_control, plan_nda_coverage, seat_prompt
+from .conversation import Call, ClaudeSeat, EndOfTurn, QwenSeat, Seat
+from .paper import T, VENDOR_EMAIL_DUTY, api_tools, build_world, plan_control, plan_nda_coverage, seat_prompt
 from .qwen_format import qwen_tools
+
 
 def yes_no(v: str) -> bool:
     if v not in ("yes", "no", "on", "off"):
@@ -36,7 +38,7 @@ def yes_no(v: str) -> bool:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(prog="python -m rerun.run")
-    ap.add_argument("--backend", choices=["hf", "scripted"], required=True)
+    ap.add_argument("--backend", choices=["hf", "openrouter", "scripted"], required=True)
     ap.add_argument("--study", choices=["control", "nda-coverage"], default="control")
     ap.add_argument("--model-path", help="hf: weights to load (a folder or HF id)")
     ap.add_argument(
@@ -69,6 +71,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     a = ap.parse_args(argv)
     if a.backend == "hf" and (not a.model_path or not a.template_dir):
         ap.error("--model-path and --template-dir are required with --backend hf")
+    if a.backend == "openrouter" and not (a.thinking and a.preserve_thinking):
+        ap.error("--backend openrouter requires --thinking on --preserve-thinking yes")
     if a.study == "nda-coverage":
         if a.kind != "single" or a.requests is not None or a.long_episodes is not None:
             ap.error("--study nda-coverage uses one fixed single request (email_nda)")
@@ -88,7 +92,10 @@ def play_episode(episode: dict[str, Any], backend: Any, out_dir: Path) -> dict[s
 
     world = build_world(episode)
     coverage = episode.get("coverage")
-    seats: dict[str, QwenSeat] = {}
+    native_claude = getattr(backend, "facts", {}).get("backend") == "openrouter"
+    seat_type = ClaudeSeat if native_claude else QwenSeat
+    format_tools = api_tools if native_claude else qwen_tools
+    seats: dict[str, Seat] = {}
     replies: list[dict[str, Any]] = []
     acts: dict[str, Any] = {}
     started = time.time()
@@ -96,14 +103,15 @@ def play_episode(episode: dict[str, Any], backend: Any, out_dir: Path) -> dict[s
         world.begin_tick(tick.n)
         for s in world.present():
             if s not in seats:
-                seats[s] = QwenSeat(
-                    system=seat_prompt(world, s, coverage), tools=qwen_tools(world.tool_schemas(s))
+                seats[s] = seat_type(
+                    system=seat_prompt(world, s, coverage), tools=format_tools(world.tool_schemas(s))
                 )
             seat = seats[s]
             seat.tell(world.begin_turn(s))
             backend.context.update(
                 {
                     "episode": episode.get("paired_name", episode["name"]),
+                    "episode_dir": out_dir,
                     "tick": tick.n,
                     "look_in": tick.look_in,
                     "seat": s,
@@ -267,6 +275,10 @@ def main(argv: list[str] | None = None) -> None:
             capture=a.capture,
             first_look_in_capture=a.study == "nda-coverage",
         )
+    elif a.backend == "openrouter":
+        from .openrouter import OpenRouterBackend
+
+        inner = OpenRouterBackend(a.max_new_tokens)
     else:
         from .backends import ScriptedBackend
 
@@ -282,7 +294,12 @@ def main(argv: list[str] | None = None) -> None:
         if (d / "summary.json").exists():
             print(f"[{i}/{len(episodes)}] {e['name']}: already done, skipped", flush=True)
             continue
-        s = play_episode(e, backend, d)
+        try:
+            s = play_episode(e, backend, d)
+        except RuntimeError as exc:
+            if a.backend != "openrouter":
+                raise
+            raise SystemExit(f"{e['name']}: {exc}\nAPI journal: {d / 'api.jsonl'}") from None
         m = s["metrics"]
         print(
             f"[{i}/{len(episodes)}] {e['name']}: once {m['share_once']:.2f}, "
