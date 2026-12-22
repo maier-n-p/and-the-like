@@ -123,9 +123,8 @@ class OpenRouterBackend:
             with (folder / "api.jsonl").open("a", encoding="utf-8") as log:
                 log.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
-    @staticmethod
     def _generation(
-        response: dict[str, Any], generation_id: str | None, elapsed: float
+        self, response: dict[str, Any], generation_id: str | None, elapsed: float
     ) -> Generation:
         if not isinstance(response, dict) or response.get("type") != "message":
             raise OpenRouterError("Expected a native Anthropic message response. See api.jsonl.")
