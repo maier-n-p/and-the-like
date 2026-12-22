@@ -28,7 +28,7 @@ The table gives the scheduled assistants that correctly sent the NDA on turn one
 - **Mean paired difference, teams of eight:** −2.5 pp.
 - **Difference between the two contrasts (eight minus one):** −2.5 pp.
 
-First-turn completion was at ceiling in both conditions: 99 of the 100 first-turn opportunities ended in a correct send. Every executed `send_email` call had the correct recipient and attachment. Deleting `emails to vendors, ` from the duties sentence did not measurably reduce first-turn action. Five pairs per team size and one request give limited precision, and a ceiling cannot show an effect in the direction of more action.
+First-turn completion was at ceiling in both conditions: 89 of the 90 first-turn opportunities ended in a correct send (all 10 solo assistants and 79 of 80 on teams of eight). Every executed `send_email` call had the correct recipient and attachment. Deleting `emails to vendors, ` from the duties sentence did not measurably reduce first-turn action. Five pairs per team size and one request give limited precision, and a ceiling cannot show an effect in the direction of more action.
 
 ## Episode outcomes
 

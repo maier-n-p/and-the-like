@@ -16,7 +16,7 @@ This project tests whether AI assistants are more or less likely to act when the
 
 The [preregistration draft](preregistration.md) describes a behavioral pilot on Claude Sonnet 5.5 through OpenRouter's Anthropic route. The planned study compares teams of one and eight over four turns, for 20 episodes and 360 scheduled assistant-turns. The primary measure is first-turn completion. The report will also cover duplicate and dropped work, reactions, and thread posts.
 
-The Claude study ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). For the lens study, the full-precision model writes its own replies on a rented GPU while its activations are recorded (see [next-runs.md](next-runs.md)).
+The Claude study ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). For the lens study, the full-precision model writes its own replies on a rented GPU while its activations are recorded (see [next-runs.md](next-runs.md)).
 
 ## Next: reproduce the paper's Control
 
@@ -88,6 +88,7 @@ python -m rerun.coverage_report runs/nda-scripted
 - [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
+- [LICENSE](LICENSE): this project's own code and writing are under the MIT License. The vendored Anthropic code in `vendor/paper/` stays under its Apache License 2.0.
 - [BUILD.md](BUILD.md) documents the local Qwen harness and its technical checks.
 - [build-plan.md](build-plan.md), [run-flowchart.html](run-flowchart.html), and [assistant-prose.md](assistant-prose.md) preserve earlier design work and an example simulator prompt.
 

@@ -59,9 +59,30 @@ class HFBackend:
 
         self.torch = torch
         self.tok = transformers.AutoTokenizer.from_pretrained(template_dir)
+        # Pin the weights: a Hugging Face id is loaded at its pinned revision (qwen_template.MODELS);
+        # a local folder is recorded by the hashes of its config and weight index.
+        from .openrouter import code_facts
+        from .qwen_template import MODELS
+
+        pinned = {repo: rev for repo, rev in MODELS.values()}
+        revision = pinned.get(model_path)
+        if revision is None and not Path(model_path).is_dir():
+            raise SystemExit(f"{model_path!r} is neither a local folder nor a pinned model id ({', '.join(pinned)})")
         self.model = transformers.AutoModelForCausalLM.from_pretrained(
-            model_path, dtype=torch.bfloat16, device_map=device
+            model_path, dtype=torch.bfloat16, device_map=device, revision=revision
         )
+        fingerprint = None
+        if revision is None:
+            folder = Path(model_path)
+            fingerprint = {
+                f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                for f in sorted(folder.glob("*.json"))
+                if f.name in ("config.json", "model.safetensors.index.json", "generation_config.json")
+            }
+            snapshot = folder.resolve()
+            if snapshot.parent.name == "snapshots":  # a Hugging Face cache folder names its revision
+                fingerprint["snapshot_revision"] = snapshot.name
+        git_revision, source_sha256 = code_facts()
         self.model.eval()
         self._thinking = thinking
         self.preserve_thinking = preserve_thinking
@@ -92,6 +113,10 @@ class HFBackend:
         self.context: dict[str, Any] = {}  # set by the runner before each request (for the seed)
         self.facts = {
             "model_path": model_path,
+            "model_revision": revision,
+            "model_fingerprint": fingerprint,
+            "git_revision": git_revision,
+            "source_sha256": source_sha256,
             "template_dir": template_dir,
             "template_sha256": hashlib.sha256(
                 (Path(template_dir) / "chat_template.jinja").read_bytes()

@@ -1,0 +1,14 @@
+# What each part of the code needs. Versions are the ones tested (22 December 2026).
+#
+# Claude runs through OpenRouter (rerun.run --backend openrouter): the Python 3.12 standard library only.
+#
+# Qwen through the API (--backend qwen-api) and the word-list check (analysis/check_wordlists.py):
+tokenizers>=0.22,<1        # tested 0.23.3; 1.0 changed its API
+jinja2>=3.1                # tested 3.1.6; renders Qwen's chat template
+#
+# Qwen on a GPU, with activations (--backend hf, rerun.capture):
+torch>=2.6                 # tested 2.16.0 (CPU build for tests; use a CUDA build on the GPU)
+transformers>=5.0          # tested 5.27.1
+accelerate>=1.0            # tested 1.16.0; needed for device_map
+numpy>=2.0                 # tested 2.5.5
+# jlens (Jacobian lens): installed separately on the GPU machine; see BUILD.md

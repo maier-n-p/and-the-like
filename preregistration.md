@@ -1,7 +1,7 @@
 # Explicit duties and first-turn action in a simulated assistant team
 
-**Preregistration draft · 21 December 2026**  
-**Study status.** Data collection has yet to begin.
+**Preregistration · 21 December 2026**  
+**Study status (added 22 December 2026).** Completed. The study ran on 21 December 2026 as planned; results are in [results-claude-pilot.md](results-claude-pilot.md). The text below is kept as it was written before data collection, apart from the technical check record in section 4, which was added after the check and before the study ran.
 
 ## 1. Research question
 
