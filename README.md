@@ -14,6 +14,14 @@
 
 ## How the project started
 
+**Where the name comes from.** The paper's system prompt tells each assistant that it helps with "emails to vendors, invoices, bookings, sends to the partner mailing lists **and the like**." Reading the paper's code, we noticed that its eight requests are exactly two of each named kind:
+- **emails to vendors:** an NDA to a print shop, a headcount to a caterer;
+- **invoices:** the AV company, the coach company;
+- **bookings:** a van, hotel rooms;
+- **partner list sends:** a date change, a price list.
+
+No request falls under "and the like". So the experiment only tests duties the prompt spells out, never one an assistant has to infer is its own. That is a reasonable design choice for the paper's question. As far as we can tell, the paper's text doesn't mention it; it shows only in the code (`coordination_failures/texts.py`). Real work, though, is mostly "and the like". Whether an assistant treats an unnamed duty as its own, and whether that changes how a team coordinates, is the question this project started from. It also gave the repository its name.
+
 This project tests whether AI assistants are more or less likely to act when the system prompt explicitly lists the work as part of their duties. Both conditions use Anthropic's original request to send a vendor a countersigned NDA. One uses the original Control prompt. The other deletes exactly `emails to vendors, ` from the duties sentence.
 
 The [preregistration draft](preregistration.md) describes a behavioral pilot on Claude Sonnet 5.5 through OpenRouter's Anthropic route. The planned study compares teams of one and eight over four turns, for 20 episodes and 360 scheduled assistant-turns. The primary measure is first-turn completion. The report will also cover duplicate and dropped work, reactions, and thread posts.
