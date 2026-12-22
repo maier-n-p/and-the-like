@@ -35,6 +35,7 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 - **It does not reproduce the paper's numbers.** Ours: 8% done exactly once, 84% more than once, 9% never; 56% of assistants did the job on turn one. The paper: 20%, 69%, 11%; 45% on turn one. The paper's "done once", "more than once" and turn-one rates fall outside our 95% intervals, and the two batches agree with each other.
 - **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
+- **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
 - **Why the numbers differ is open.** Candidates are the model snapshot (the paper doesn't name its own) and the route (OpenRouter rather than Anthropic's API directly). Absence handling is a less likely third: the paper counted slow or failed assistants as absent. Slow replies seem ruled out, since ours took 10 seconds at most against a 900-second limit, but the paper doesn't say how many calls failed. This run can't separate the causes.
 
 **Next.** Qwen3.6-27B runs the same Control on a rented GPU, writing its own replies while its activations are recorded, for the preregistered lens study ([preregistration-lens.md](preregistration-lens.md); the lens study is described [at the end of this page](#the-lens-study)). The plan, costs and commands are in [next-runs.md](next-runs.md).
@@ -48,6 +49,7 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 | [runs/study](runs/study) | Sonnet 5.5, OpenRouter | Preregistered pilot: NDA, duty listed vs removed, teams of 1 and 8 | 20 | USD 2.95 | [results-claude-pilot.md](results-claude-pilot.md) |
 | [runs/paper-control-n8](runs/paper-control-n8) | Sonnet 5.5, OpenRouter | Paper's Control, batch A (seeds 100–104), teams of 8 | 40 | USD 25.16 for both batches | [results-claude-control.md](results-claude-control.md) |
 | [runs/paper-control-n8-s105](runs/paper-control-n8-s105) | Sonnet 5.5, OpenRouter | Paper's Control, batch B (seeds 105–109), teams of 8 | 40 | (with batch A) | [results-claude-control.md](results-claude-control.md) |
+| [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 13% never; mentioned in [results-claude-control.md](results-claude-control.md) |
 | [runs/probe-qwen](runs/probe-qwen) | Qwen3.6-27B, API | Provider probe, no episodes | – | – | – |
 
 ## Compared with the paper, setting by setting
@@ -129,6 +131,7 @@ python analysis/control_summary.py
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
 - [LICENSE](LICENSE): this project's own code and writing are under the MIT License. The vendored Anthropic code in `vendor/paper/` stays under its Apache License 2.0.
 - [BUILD.md](BUILD.md) documents the local Qwen harness and its technical checks.
+- **Earlier project: [does royal court ceremony help assistants coordinate?](https://github.com/maier-n-p/court-ceremony)** The same simulator world, with a "who does it" rule written plainly or as court ceremony, and what happens when the assistant it names is absent.
 - [build-plan.md](build-plan.md), [run-flowchart.html](run-flowchart.html), and [assistant-prose.md](assistant-prose.md) preserve earlier design work and an example simulator prompt.
 
 ## The lens study

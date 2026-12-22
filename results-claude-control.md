@@ -66,6 +66,8 @@ Three audits found our runner matches the paper's prompts, tools, settings, turn
    - **Slow replies now look unlikely as a cause.** Our longest reply took 10 seconds, against the 900-second limit.
    - **That leaves failed calls.** How many the paper's runs had, the paper doesn't report.
 
+**An earlier run found the same gap.** An earlier run of ours, on 10 December 2026, found the same gap with separately written runner code: 6% done once, 81% more than once, 13% never, and 58% acting on turn one (16 episodes; the Control arm of [court-ceremony](https://github.com/maier-n-p/court-ceremony)). Its system prompt, tools and first screen are identical to the paper's. That makes a bug in this runner an unlikely cause. It used the same route, so it can't separate route from snapshot. We noticed the match only after this run was finished, and the two are not pooled: their code and seeds differ, and this run followed a plan fixed in advance.
+
 **Not a cause: asking the assistants one after another.** The paper wakes all eight at once; we ask them in turn. Within a turn, the simulator holds every action until the turn closes and then lists them in its own seeded order, so nobody sees anything a same-turn teammate did, and the order we ask in never shows. Only random reference codes in tool results differ.
 
 This run can't separate the three candidate causes. "A more eager Sonnet" would fit the pattern, but it is a guess until tested. A small batch through Anthropic's API directly would test the route.
