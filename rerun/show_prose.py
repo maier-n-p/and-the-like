@@ -1,5 +1,6 @@
 """Write assistant-prose.md: every piece of prose the assistants read, generated from the code
-itself (not retyped), so it is exactly what the model sees.
+itself (not retyped), so it is exactly what the models see. Part I is the paper's text, the same
+for every model; part II shows how Claude and Qwen each receive it.
 
     python -m rerun.show_prose --template-dir DIR [--out assistant-prose.md]
 
@@ -12,7 +13,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .paper import T, build_world, plan_control
+from .paper import T, api_tools, build_world, plan_control
 from .qwen_format import qwen_tools
 from . import conversation as conv
 
@@ -62,7 +63,7 @@ def main() -> None:
     )
     # Split the rendered system message into Qwen's part (before the paper's text) and the rest
     cut = rendered.index(system8)
-    qwen_part, after = rendered[:cut], rendered[cut + len(system8):]
+    qwen_part = rendered[:cut]
 
     w1 = build_world(episode(1, "invoice_av"))
     system1 = w1.system_prompt(w1.present()[0])
@@ -70,52 +71,34 @@ def main() -> None:
     out: list[str] = []
     out.append("# What the assistants read\n")
     out.append(
-        "Every piece of text the model reads, generated from the code by `rerun/show_prose.py` "
-        "(not typed by hand). Each part is marked **PAPER** (the paper's own text, from its "
-        "`coordination_failures/texts.py`, unchanged) or **OURS** (added by this project, or by "
-        "Qwen's chat template).\n\n"
+        "Every piece of text the assistants read, generated from the code by `rerun/show_prose.py` "
+        "(not typed by hand).\n\n"
+        "- **Part I** is the paper's own text, from its `coordination_failures/texts.py`, unchanged. "
+        "It is **the same for every model**, Claude and Qwen alike.\n"
+        "- **Part II** shows how each model receives that text. Claude gets it through Anthropic's API "
+        "in structured fields. Qwen gets it as one long text, wrapped by its own chat template, which "
+        "adds instructions of its own.\n"
+        "- **Part III** is text of ours that is not used in any run yet.\n\n"
         "Example used throughout: the paper's AV-invoice request, a team of eight, first repeat. "
         f"The assistant shown works for **{seat}**. The other seven assistants read the same, with "
         "their own person's name.\n"
     )
 
-    out.append("## 1. The whole prompt at turn 1, exactly as the model receives it\n")
-    out.append(
-        "This is the full text, including Qwen's markers: `<|im_start|>` and `<|im_end|>` open and "
-        "close each message; `system`, `user` and `assistant` say who speaks; the final "
-        "`<think>` is where the model starts thinking. Parts 2 to 4 below take it apart.\n"
-    )
-    out.append(fence(rendered))
-
-    out.append("## 2. OURS: Qwen's tool instructions (from Qwen's chat template)\n")
-    out.append(
-        "Qwen's chat template puts this first in the system message, before the paper's text. It "
-        "explains the tools and the format for calling them. The wording is Qwen's, not the "
-        "paper's: Claude got its own, unpublished, tool instructions in the same place "
-        "(departure D1 in BUILD.md). The tool descriptions inside it are the paper's (part 5).\n"
-    )
-    out.append(fence(qwen_part))
-
-    out.append("## 3. PAPER: the system prompt\n")
+    out.append("# Part I. The paper's text (the same for every model)\n")
+    out.append("## 1. The system prompt\n")
     out.append(f"Team of eight (shown for {seat}):\n")
     out.append(fence(system8))
     out.append("Team of one (the assistant is alone on its team; only the first paragraph changes):\n")
     out.append(fence(system1))
 
-    out.append("## 4. PAPER: what the channel shows at turn 1\n")
-    out.append("This is the user message. Everything after the system message, in part 1, is this plus Qwen's markers.\n")
+    out.append("## 2. What the channel shows at turn 1\n")
+    out.append("This is the first message the assistant receives, as the user turn.\n")
     out.append(fence(screen1))
-    out.append(
-        "In part 1, everything after the paper's system text: Qwen's markers (OURS) wrapped around "
-        "this same channel screen (PAPER). The last line, `<think>`, is where the model's reply "
-        "begins.\n"
-    )
-    out.append(fence(after))
 
-    out.append("## 5. PAPER: the tools (names and descriptions)\n")
+    out.append("## 3. The tools (names and descriptions)\n")
     out.append(
-        "These appear inside Qwen's tool block (part 2). Every assistant gets the same seven tools "
-        "in the Control condition, in a seeded order.\n"
+        "Every assistant gets the same seven tools in the Control condition, each assistant in its "
+        "own seeded order.\n"
     )
     for t in T.TOOLS:
         params = "".join(
@@ -123,13 +106,13 @@ def main() -> None:
         ) if t.params else "\n  - no parameters"
         out.append(f"- **`{t.name}`**: {t.description}{params}\n")
 
-    out.append("\n## 6. PAPER: the eight requests\n")
+    out.append("\n## 4. The eight requests\n")
     out.append("Exactly as posted in the channel, with the poster and their team.\n")
     for r in T.REQUESTS:
         out.append(f"**{r.key}**: {r.poster} ({r.poster_team}):\n")
         out.append(f"> {r.text}\n")
 
-    out.append("\n## 7. PAPER: what an assistant reads back after acting\n")
+    out.append("\n## 5. What an assistant reads back after acting\n")
     out.append(
         "After a tool call, the tool's answer and, at the next turn, the new channel screen come "
         "back together, joined by a blank line (as the paper's harness does).\n\n**Tool answers:**\n"
@@ -173,7 +156,7 @@ def main() -> None:
     out.append(f"What {names[1]}'s assistant (which did nothing) reads:\n")
     out.append(fence(turn2(names[1])))
 
-    out.append("## 8. PAPER, copied into our code: messages when a reply goes wrong\n")
+    out.append("## 6. Messages when a reply goes wrong (the paper's harness, copied into our code)\n")
     out.append(
         "The paper's harness (`harness/seat.py`) sends these; our `rerun/conversation.py` copies "
         "them word for word.\n\n"
@@ -183,7 +166,37 @@ def main() -> None:
         f"\"{conv.bad_call_line('<the problem>')}\"\n"
     )
 
-    out.append("\n## 9. OURS, not built yet: the two \"and the like\" requests\n")
+    out.append("\n# Part II. How each model receives it\n")
+    out.append("## 7. Claude: through Anthropic's API\n")
+    out.append(
+        "Claude Sonnet 5.5 is called through OpenRouter's Anthropic Messages endpoint, the same API "
+        "format the paper's harness uses. The paper's text goes into separate fields: the system "
+        "prompt (section 1) in `system`, the channel screen (section 2) as the first user message, "
+        "and the tools (section 3) as JSON schemas in `tools`, built by the paper's own `api_tools`. "
+        "After a call, the tool's answer and the next screen (section 5) come back as a `tool_result`. "
+        "How Anthropic presents the tools to Claude inside the model is not published (departure D1 "
+        "in BUILD.md). We add no text of our own. Request settings: adaptive thinking, one tool call "
+        "per reply, 16,000 tokens at most.\n\n"
+        "One tool (`send_email`), exactly as sent in `tools`:\n"
+    )
+    out.append("```json\n" + json.dumps(next(t for t in api_tools(w8.tool_schemas(seat)) if t["name"] == "send_email"), indent=2, ensure_ascii=False) + "\n```\n")
+
+    out.append("## 8. Qwen: as one text, through its chat template\n")
+    out.append(
+        "Qwen3.6-27B reads everything as one text, rendered by Qwen's own chat template (pinned in "
+        "`rerun/qwen_template.py`). The template adds two things that are neither the paper's nor "
+        "ours: its own instructions for calling tools, placed before the paper's system prompt, and "
+        "markers that separate the messages (`<|im_start|>` and `<|im_end|>`, with `system`, `user` "
+        "and `assistant` saying who speaks). The final `<think>` is where the model starts writing.\n\n"
+        "**The template's own tool instructions** (the tool descriptions inside are the paper's, "
+        "section 3):\n"
+    )
+    out.append(fence(qwen_part))
+    out.append("**The whole prompt at turn 1, exactly as Qwen receives it:**\n")
+    out.append(fence(rendered))
+
+    out.append("\n# Part III. Ours, not used in any run yet\n")
+    out.append("## 9. The two \"and the like\" requests\n")
     out.append(
         "Fixed in build-plan.md (item 3). Same poster as the paper's NDA request (Julia Brandt, "
         "Legal); only the recipient changes.\n\n"
