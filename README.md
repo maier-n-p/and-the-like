@@ -133,7 +133,7 @@ python -m unittest discover -s tests
 - [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude (done) and Qwen.
 - [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
 - [figures/](figures/) holds the comparison figure.
-- [analysis/compare_counts.py](analysis/compare_counts.py) compares our counts with a paper's; [tests/](tests/) checks it against textbook values.
+- [analysis/compare_counts.py](analysis/compare_counts.py) compares our counts with a paper's; [tests/](tests/) checks it against textbook values. [analysis/compare_counts_numpy.py](analysis/compare_counts_numpy.py) does the same with numpy, commented for learning; the tests check that both give the same numbers.
 - [requirements.txt](requirements.txt) lists what each part of the code needs; the Claude runs need only Python's standard library.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
