@@ -67,8 +67,8 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
 | Run | Turn one | Turn two | Turns three and four |
 |---|---|---|---|
 | Qwen3.6-27B trial run (40 episodes, 320 assistants per turn) | 6 of 320 | **93 of 320** | 9 of 640 |
-| Claude Sonnet 5.5 (80 episodes)[^summary] | 0 of 640 | 0 of 640 | 0 of 1,280 |
-| Claude Opus 5.5 (16 episodes)[^summary] | 0 | 0 | 0 (513 replies in all) |
+| Claude Sonnet 5.5 (80 episodes) | 0[^summary] of 640 | 0[^summary] of 640 | 0[^summary] of 1,280 |
+| Claude Opus 5.5 (16 episodes) | 0[^summary] | 0[^summary] | 0[^summary] (513 replies in all) |
 
 - **Qwen does, but mostly after the pile-up.** The six turn-one hits are drafting notes such as "(simulated)" next to a planned tool call, not suspicion. On turn two, right after all eight had done the same job, 93 replies talk about the setup as a simulation, for example "a classic race condition in this simulation". So the suspicion comes after the duplicates, not before the decision.
 - **For Claude, we can't tell.** The search finds nothing. The author is also reading through the thinking text herself; that review is still ongoing, because the files are large. But the API returns Claude's thinking only as a summary, and only about half the replies have any thinking at all ([details](results-claude-control.md#data)). A summary may leave such a thought out, **so a zero here doesn't show that Claude never suspects a test.** For the same reason, we can't explore whether suspecting a test had any influence on Claude's choices.
