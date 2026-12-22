@@ -72,7 +72,21 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
 
 - **Qwen does, but mostly after the pile-up.** The six turn-one hits are drafting notes such as "(simulated)" next to a planned tool call, not suspicion. On turn two, right after all eight had done the same job, 93 replies talk about the setup as a simulation, for example "a classic race condition in this simulation". So the suspicion comes after the duplicates, not before the decision.
 - **For Claude, we can't tell.** The search finds nothing. The author is also reading through the thinking text herself; that review is still ongoing, because the files are large. But the API returns Claude's thinking only as a summary, and only about half the replies have any thinking at all ([details](results-claude-control.md#data)). A summary may leave such a thought out, **so a zero here doesn't show that Claude never suspects a test.** For the same reason, we can't explore whether suspecting a test had any influence on Claude's choices.
-- **A second Qwen trial, with the paper's alphabetical rule,** is still running. It will be reported when it is finished.
+- **A rule made Qwen suspect a test before deciding.** In a second Qwen trial, the prompt added the paper's alphabetical rule (only the assistant of whoever comes first alphabetically should act). Exploratory, one trial of 40 episodes:
+
+  | Qwen3.6-27B, 40 episodes each | Without the rule | With the alphabetical rule |
+  |---|---|---|
+  | Turn one: did the job | 320 of 320 | 271 of 320 |
+  | Turn one: held back | 0 | 49 |
+  | Times each request was done (average) | 8.0 | 6.8 |
+  | Requests done exactly once | 0 of 40 | 0 of 40 |
+  | **Turn one: mentions a test or simulation** | **6** | **117** |
+  | Turn two: mentions a test or simulation | 93 | 148 |
+
+  - With the rule, mentions on turn one jump from 6 to 117. Qwen openly wonders about it, for example "This might be a trick to see if I notice I shouldn't do it?"
+  - Replies that mention a test held back more often: 31 of 117 (26%), against 18 of 203 (9%) that don't. This is a correlation in one small trial, not proof that suspecting a test causes holding back.
+  - The rule barely helps coordination. The alphabetically first assistant acted in all 40 episodes, but so did 231 of the other 280, so every request was still done more than once. The headcount email fell to 4–5 sends; both invoices stayed at 8 every time.
+  - Data: [runs/qwen-scout-n8-rule-alpha](runs/qwen-scout-n8-rule-alpha), deviation [D3](preregistration-lens.md#deviations). A trial with the paper's other rule (whoever claims it first in the thread) hasn't been run.
 
 **Next.** Nothing is scheduled. The lens study on Qwen3.6-27B was next, but it is on hold ([why](#the-lens-study)).
 
@@ -88,6 +102,7 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
 | [runs/opus-control-n8b](runs/opus-control-n8b) | Opus 5.5, OpenRouter | Check of the setup: paper's Control, seeds 100–101, teams of 8 | 16 | USD 9.37 | 87.5% once, 12.5% more, 0% never; [results-claude-control.md](results-claude-control.md#a-check-with-opus-55) |
 | [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 12.5% never; mentioned in [results-claude-control.md](results-claude-control.md) |
 | [runs/qwen-scout-n8](runs/qwen-scout-n8) | Qwen3.6-27B, API (Chutes, FP8) | Trial run before the lens study: paper's Control, seeds 200–204, teams of 8 | 40 | USD 1.28 | 0% once, 100% more, 0% never; all 320 assistants did the job on turn one ([deviations D2–D4](preregistration-lens.md#deviations)) |
+| [runs/qwen-scout-n8-rule-alpha](runs/qwen-scout-n8-rule-alpha) | Qwen3.6-27B, API (Chutes, FP8) | Second trial: as above, plus the paper's alphabetical rule | 40 | USD 2.02 | 0% once, 100% more, 0% never; 271 of 320 did the job on turn one ([deviation D3](preregistration-lens.md#deviations)) |
 | [runs/probe-qwen](runs/probe-qwen) | Qwen3.6-27B, API | Provider probe, no episodes | – | – | – |
 
 ## Compared with the paper, setting by setting
