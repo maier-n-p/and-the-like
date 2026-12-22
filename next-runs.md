@@ -16,7 +16,7 @@ The design matches the paper's Control: all 8 single requests, teams of eight, 4
 | A | 100–104 | 40 | `runs/paper-control-n8` | ≈ USD 12.50 | done |
 | B | 105–109 | 40 | `runs/paper-control-n8-s105` | ≈ USD 12.50 | done |
 
-**Outcome (22 December 2026).** Both batches are done, for USD 25.16 in total. The results don't match the paper: 8% done exactly once against the paper's 20%, which is clearly outside the margin. So, by the rule below, batch C is not needed. Write-up: [results-claude-control.md](results-claude-control.md).
+**Outcome (22 December 2026).** Both batches are done, for USD 25.16 in total. The results don't match the paper: 8% (7.5%)[^exact] done exactly once against the paper's 20%, which is clearly outside the margin. So, by the rule below, batch C is not needed. Write-up: [results-claude-control.md](results-claude-control.md).
 
 - **How precise:** with batch A alone (5 runs per request), chance alone moves the "done exactly once" share by about ±12 points around the paper's 20%. With A and B together (10 per request), it's about ±9 points. The paper had 40 per request (320 per model).
 - **When to stop:** after batch B, compare with Table B1. If the pooled shares sit clearly inside or clearly outside that margin, stop. If they're borderline, add batch C (seeds 110–114, about USD 12.50).
@@ -64,3 +64,5 @@ python -m rerun.run --backend qwen-api --api-model qwen3.6-27b --provider chutes
 ## Where results go
 
 Each run's raw data goes into `runs/` and is published with the repo. The README's "All runs at a glance" table and the comparison figure are updated after each batch.
+
+[^exact]: 6 of 80 is exactly 7.5%. Rounded to a whole percent it becomes 8%: an exact half is rounded to the even number. The 8% is kept because it is the figure quoted throughout; the exact value is given beside it.

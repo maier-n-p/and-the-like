@@ -26,7 +26,7 @@ The paper's Control condition: the original prompts, world and scoring, all 8 si
 | Outcome by the fourth turn | Paper (Table B1, 320 requests) | Ours | Our 95% interval |
 |---|---|---|---|
 | **Sonnet 5.5** (ours: 80 episodes) | | | |
-| Done exactly once | 20% | **8%** (6) | 2–14% |
+| Done exactly once | 20% | **8%** (7.5%)[^exact] (6) | 2–14% |
 | Done more than once | 69% | **84%** (67) | 75–91% |
 | Never done | 11% | 9% (7) | 4–15% |
 | **Turn one:** assistants who did the job | 45% (the article) | **56%** | 49–64% |
@@ -40,7 +40,7 @@ The Sonnet intervals come from a bootstrap that resamples whole episodes, keepin
 
 - **The paper's "done once", "more than once" and turn-one rates all fall outside our intervals.** Comparing the counts directly, which allows for sampling error on both sides: 63 of 320 done once in the paper against 6 of 80 here gives p = 0.008 (Fisher's exact test, two-sided). "More than once" (221 of 320 against 67 of 80) gives the same, p = 0.008. These two are not separate evidence: with "never" about the same, fewer "once" means more "more than once". For "never done", no difference was detected (p = 0.69), which doesn't show that the rates are the same. An earlier version of this page treated the paper's rates as exact, which gave p ≈ 0.002 and overstated the evidence. The turn-one comparison can't be tested this way, because the paper gives only the rate (45%), not the counts.
 - **The two batches agree with each other.** Batch A had 4 once, 32 more than once and 4 never, with 55% on turn one. Batch B had 2, 35 and 3, with 58%. So the gap isn't one unlucky batch.
-- **By our own stopping rule, we stop here.** 8% is clearly outside the ±9-point margin around 20%, so batch C isn't needed.
+- **By our own stopping rule, we stop here.** 8% (7.5%)[^exact] is clearly outside the ±9-point margin around 20%, so batch C isn't needed.
 
 ## By request
 
@@ -107,3 +107,5 @@ From outside, the candidates can't be separated further. Only the paper's author
 - **The Opus check:** `python analysis/control_summary.py runs/opus-control-n8b`. That script's comparison column is the paper's Sonnet row, so compare with the paper's Opus row with `python analysis/compare_counts.py --labels once more never --paper 279 41 0 --ours 14 2 0`.
 - **A failed first Opus attempt** is kept in [runs/opus-control-n8](runs/opus-control-n8): one call, which succeeded, after which our runner crashed on a bug in checking the returned model. The bug was fixed and the run started again in a new folder. That attempt is not part of the results.
 - **Which code ran the Opus check.** Its manifest names commit `b41ef8f`, which was never published: the commits were reordered before pushing. The runner code is the same in commit `bef098a`; the `rerun/` folder doesn't differ between the two. The manifests' SHA-256 hashes are of the files as they were on disk, and on this Windows machine git converts line endings on checkout. So a hash may not match a fresh checkout byte for byte, though the code is the same.
+
+[^exact]: 6 of 80 is exactly 7.5%. Rounded to a whole percent it becomes 8%: an exact half is rounded to the even number. The 8% is kept because it is the figure quoted throughout; the exact value is given beside it.
