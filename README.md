@@ -32,6 +32,15 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 
 ![Outcome of single requests to teams of eight by the fourth turn: the paper's Control rows, this reproduction and the earlier NDA pilot](figures/paper-comparison.svg)
 
+| Outcome by the fourth turn | Done exactly once | Done more than once | Never done | Turn one: did the job |
+|---|---|---|---|---|
+| Paper, Sonnet 5.5 (Table B1, 320 requests) | 20% | 69% | 11% | 45% (the article) |
+| **Ours, Sonnet 5.5** (80 episodes) | **8%** | **84%** | 9% | **56%** |
+| Paper, Opus 5.5 (Table B1, 320 requests) | 87% | 13% | 0% | – |
+| **Ours, Opus 5.5, the check** (16 episodes) | **88%** | **12%** | 0% | 5% |
+
+Intervals and tests are in the [write-up](results-claude-control.md#compared-with-the-paper).
+
 - **Our first attempt at reproducing the paper, with Sonnet 5.5, did not match it.** Our Sonnet: 8% done exactly once, 84% more than once, 9% never; 56% of assistants did the job on turn one. The paper's Sonnet: 20%, 69%, 11%; 45% on turn one. The paper's "done once", "more than once" and turn-one rates fall outside our 95% intervals, and our two batches agree with each other. We assumed at first that our own setup caused the gap, so we checked it closely (below) and then ran Opus 5.5 as a control on the same setup. Opus does match the paper (see below).
 - **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
