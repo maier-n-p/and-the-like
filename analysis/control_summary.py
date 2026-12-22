@@ -4,8 +4,8 @@
     python analysis/control_summary.py runs/paper-control-n8 runs/paper-control-n8-s105
 
 Standard library only. Pools the folders given (default: both Claude batches), then prints:
-outcomes against the paper's Table B1, cluster-bootstrap intervals by episode, two binomial
-checks, the batches side by side, outcomes and turn-one actions by request, actions by turn,
+outcomes against the paper's Table B1, cluster-bootstrap intervals by episode, Fisher's exact tests
+against the paper's counts, the batches side by side, outcomes and turn-one actions by request, actions by turn,
 and the API log facts (calls, retries, stop reasons, reply times, cost).
 """
 
@@ -23,6 +23,7 @@ DEFAULT = ["runs/paper-control-n8", "runs/paper-control-n8-s105"]
 # Paper, Appendix Table B1, Claude Sonnet 5.5, Control, 320 requests; first-turn rate from the article.
 PAPER = {"once": 0.20, "more_than_once": 0.69, "never": 0.11, "turn1": 0.45}
 OUTCOMES = ("once", "more_than_once", "never")
+PAPER_COUNTS = (63, 221, 36)  # Table B1, Sonnet 5.5, Control, by outcome
 
 
 def load(folders: list[str]) -> list[dict]:
@@ -54,8 +55,15 @@ def bootstrap(episodes: list[dict], stat, draws: int = 4000, seed: int = 7) -> t
     return values[int(0.025 * draws)], values[int(0.975 * draws) - 1]
 
 
-def binom_cdf(k: int, n: int, p: float) -> float:
-    return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1))
+def fisher(a: int, n1: int, b: int, n2: int) -> float:
+    """Two-sided Fisher's exact test: a of n1 against b of n2."""
+    k, total = a + b, n1 + n2
+
+    def prob(x: int) -> float:
+        return math.comb(n1, x) * math.comb(n2, k - x) / math.comb(total, k)
+
+    observed = prob(a)
+    return sum(prob(x) for x in range(max(0, k - n2), min(k, n1) + 1) if prob(x) <= observed * (1 + 1e-9))
 
 
 def pct(x: float) -> str:
@@ -73,11 +81,10 @@ def main(folders: list[str]) -> None:
         lo, hi = bootstrap(eps, stat)
         print(f"  {name:15} ours {pct(stat(eps)):>4}  95% {pct(lo)}-{pct(hi)}   paper {pct(PAPER[name])}")
 
-    once = sum(e["request"]["outcome"] == "once" for e in eps)
-    more = sum(e["request"]["outcome"] == "more_than_once" for e in eps)
-    print("\nIf the paper's rates were exact and episodes independent:")
-    print(f"  P(done once in {once} or fewer of {n} | 20%)        = {binom_cdf(once, n, 0.20):.4f}")
-    print(f"  P(more than once in {more} or more of {n} | 69%)   = {1 - binom_cdf(more - 1, n, 0.69):.4f}")
+    print("\nOurs against the paper's counts (Table B1: 63 / 221 / 36 of 320), Fisher's exact test, two-sided:")
+    for outcome, paper_count in zip(OUTCOMES, PAPER_COUNTS):
+        ours = sum(e["request"]["outcome"] == outcome for e in eps)
+        print(f"  {outcome:15} paper {paper_count}/320, ours {ours}/{n}: p = {fisher(paper_count, 320, ours, n):.4f}")
 
     print("\nBatches side by side")
     for folder in folders:

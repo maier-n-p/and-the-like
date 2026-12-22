@@ -30,7 +30,7 @@ The paper's Control condition: the original prompts, world and scoring, all 8 si
 
 The intervals come from a bootstrap that resamples whole episodes, keeping the eight assistants of an episode together.
 
-- **The paper's "done once", "more than once" and turn-one rates all fall outside our intervals.** Suppose the paper's 20% were exactly right. Then 6 or fewer "done once" out of 80 would happen about 0.2% of the time. Likewise, 67 or more "more than once" against 69% would happen about 0.2% of the time. These figures treat the paper's rates as exact. The paper's own numbers have some sampling error too, but at 320 requests it is too small to close the gap.
+- **The paper's "done once", "more than once" and turn-one rates all fall outside our intervals.** Comparing the counts directly, which allows for sampling error on both sides: 63 of 320 done once in the paper against 6 of 80 here gives p = 0.008 (Fisher's exact test, two-sided). "More than once" (221 of 320 against 67 of 80) gives the same, p = 0.008. "Never done" doesn't differ (p = 0.69). An earlier version of this page treated the paper's rates as exact, which gave p ≈ 0.002 and overstated the evidence. The turn-one comparison can't be tested this way, because the paper gives only the rate (45%), not the counts.
 - **The two batches agree with each other.** Batch A had 4 once, 32 more than once and 4 never, with 55% on turn one. Batch B had 2, 35 and 3, with 58%. So the gap isn't one unlucky batch.
 - **By our own stopping rule, we stop here.** 8% is clearly outside the ±9-point margin around 20%, so batch C isn't needed.
 
