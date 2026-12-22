@@ -12,7 +12,7 @@
 
 ## How the project started
 
-**Where the name comes from.** The paper's system prompt tells each assistant that it helps with "emails to vendors, invoices, bookings, sends to the partner mailing lists **and the like**." Reading the paper's code, we noticed that its eight requests are exactly two of each named kind:
+**Where the name comes from.** The paper's system prompt tells each assistant that it helps with "emails to vendors, invoices, bookings, sends to the partner mailing lists **and the like**." While the author was reading the paper in depth, down to the request texts in its code, she noticed that its eight requests are exactly two of each named kind:
 - **emails to vendors:** an NDA to a print shop, a headcount to a caterer;
 - **invoices:** the AV company, the coach company;
 - **bookings:** a van, hotel rooms;
