@@ -7,6 +7,8 @@
 
 All 20 predefined episodes (10 matched pairs) reached their scheduled endpoint. There were 360 API requests, exactly the 360 scheduled assistant-turns, so no turn needed a retry. There were no API or harness errors, no malformed calls, and no replies cut off at the token limit. Every reply was served by the Anthropic provider as `claude-sonnet-5.5-20260928`, with fallbacks disabled. Of the 360 replies, 239 ended in a tool call and 121 in text only. The reported cost was USD 2.95. No episode was resumed or repeated, and there were no protocol deviations.
 
+**One gap in the record.** The manifests of the pilot and of its technical check store a hash of every code file. The hash of `openrouter.py` matches no published version of that file, even allowing for line endings, so the exact version that ran was never committed. All other files match. The logged requests and replies are complete, so what was sent can still be checked.
+
 ## Primary outcome: first-turn completion
 
 The table gives the scheduled assistants that correctly sent the NDA on turn one. The difference is omitted minus explicit.
@@ -91,4 +93,4 @@ These are descriptive comparisons. Five pairs on one request, served through Ope
 
 ## Scope
 
-This pilot covers one wording edit, one vendor-email request, one model and API route, and two team sizes. The result says that, in this setting, naming the vendor-email duty did not change whether Sonnet 5.5 acted on the first turn. Assistants acted almost always, and in teams of eight almost every assistant duplicated the work. It does not show how the edit would behave on requests that are not at ceiling, or with stronger edits such as removing the sentence that grants permission to act without asking.
+This pilot covers one wording edit, one vendor-email request, one model and API route, and two team sizes. **Whether naming the vendor-email duty changes first-turn action could not be tested here.** Assistants acted almost always with or without it, so there was no room for a difference to show, and in teams of eight almost every assistant duplicated the work. It does not show how the edit would behave on requests that are not at ceiling, or with stronger edits such as removing the sentence that grants permission to act without asking.

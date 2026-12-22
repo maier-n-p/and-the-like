@@ -1,14 +1,14 @@
 # Explicit duties and assistant coordination
 
-**Looking for the Jacobian-lens study? It's preregistered, and it's at the end of this page: [The lens study](#the-lens-study).**
+**Looking for the Jacobian-lens study? It was preregistered and is now on hold. What happened is at the end of this page: [The lens study](#the-lens-study).**
 
 **Where things stand (22 December 2026)**
 
 | Part | Status | In one line |
 |---|---|---|
-| Pilot on Claude Sonnet 5.5 (preregistered) | Done | Ceiling: nearly every assistant sent the NDA, with or without the duty in the prompt. [Results](results-claude-pilot.md) |
-| Re-run of the paper's Control on Claude | Done | Sonnet 5.5 does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. Opus 5.5, as a check on the same setup, does. [Results](results-claude-control.md) |
-| Lens study on Qwen3.6-27B (preregistered) | Runs to come | Reads the model's workspace at the moment it decides. [Preregistration](preregistration-lens.md) |
+| Pilot on Claude Sonnet 5.5 (preregistered) | Done | Ceiling: nearly every assistant sent the NDA, with or without the duty in the prompt, so the question could not be tested. [Results](results-claude-pilot.md) |
+| Re-run of the paper's Control on Claude | Done | Sonnet 5.5 does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. Opus 5.5, a small check on the same setup, came out as the paper reports. Why Sonnet differs is open. [Results](results-claude-control.md) |
+| Lens study on Qwen3.6-27B (preregistered) | On hold | Dead on arrival as preregistered: in a trial run, Qwen acted on turn one in all 320 seats, so there is no holding back to compare. We are thinking about what to do. [More](#the-lens-study) |
 
 ## How the project started
 
@@ -24,7 +24,7 @@ The first study tested whether AI assistants are more or less likely to act when
 
 The [preregistration](preregistration.md) set out a behavioral pilot on Claude Sonnet 5.5 through OpenRouter's Anthropic route: teams of one and eight over four turns, 20 episodes, 360 scheduled assistant-turns. The primary measure was first-turn completion; the report also covers duplicate and dropped work, reactions, and thread posts.
 
-The pilot ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). For the lens study, the full-precision model writes its own replies on a rented GPU while its activations are recorded (see [next-runs.md](next-runs.md)).
+The pilot ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). The lens study it was built for is on hold (see [the end of this page](#the-lens-study)).
 
 ## The paper's Control, re-run on Claude
 
@@ -46,18 +46,18 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
 - **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
 - **What we checked on our side.** Before suspecting anything outside our control, we looked for the cause in our own work:
-  - three audits of our runner against the paper's own harness: prompts, tools, API settings, turn rules and scoring ([BUILD.md](BUILD.md));
+  - an audit of our runner against the paper's own harness: prompts, tools, API settings, turn rules and scoring ([BUILD.md](BUILD.md));
   - the paper's simulator is used unchanged, at a pinned commit, and checked for changes on every run;
   - a second, separately written codebase from our earlier project gives the same gap, and its system prompt, tools and first screen were compared with the paper's word for word;
   - turn order: we ask assistants one after another and the paper asks them all at once, but the simulator holds every action until the turn closes, so nobody can see the difference;
   - every reply was checked to come from the right model, served by Anthropic, with no fallbacks; there were no errors, lost turns or replies cut short, and the longest took 10 seconds against the paper's 900-second limit;
-  - outside reviews of the repository by Claude Opus 5.6.
+  - reviews of the repository by Claude Opus 5.6. These are not independent: Claude also helped write the code and the text. There is no outside human reviewer: only one human, the author, is involved in this project.
 
   None of this turned up a cause.
-- **The control: Opus 5.5 reproduces the paper on the same setup.** As a check, we ran Opus on the same code, prompts and route: 14 of 16 episodes done exactly once (88%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. So the setup works, and the gap is specific to Sonnet.
-- **Why Sonnet differs is open, and can't be settled from outside.** The most likely cause is that the paper ran a different Sonnet 5.5 snapshot from ours (it doesn't name its own). Sonnet sits on a tipping point, splitting between acting and posting on five requests, so a small difference in the model would show there and barely at all in Opus. The route is now unlikely, since it works for Opus. Absences in the paper's runs remain a less likely third: slow replies seem ruled out (ours took 10 seconds at most against a 900-second limit), but the paper doesn't say how many calls failed.
+- **A check with Opus 5.5 came out as the paper reports.** On the same code, prompts and route: 14 of 16 episodes done exactly once (88%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. That rules out a gross fault in our setup. It does not rule out a smaller one, or one that only affects Sonnet: with 16 episodes, the interval is 64–97%.
+- **Why Sonnet differs is open, and can't be settled from outside.** One candidate is that the paper ran a different Sonnet 5.5 snapshot from ours (it doesn't name its own). Another is the route, or something else in our setup, if it affects Sonnet and not Opus. That is possible, because Sonnet splits between acting and posting on five requests, so a small push of any kind would show there and barely at all in Opus. A third is absences in the paper's runs: slow replies look unlikely (ours took 10 seconds at most against a 900-second limit), but the paper doesn't say how many calls failed.
 
-**Next.** Qwen3.6-27B runs the same Control on a rented GPU, writing its own replies while its activations are recorded, for the preregistered lens study ([preregistration-lens.md](preregistration-lens.md); the lens study is described [at the end of this page](#the-lens-study)). The plan, costs and commands are in [next-runs.md](next-runs.md).
+**Next.** Nothing is scheduled. The lens study on Qwen3.6-27B was next, but it is on hold ([why](#the-lens-study)).
 
 ### All runs at a glance
 
@@ -70,6 +70,7 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
 | [runs/paper-control-n8-s105](runs/paper-control-n8-s105) | Sonnet 5.5, OpenRouter | Paper's Control, batch B (seeds 105–109), teams of 8 | 40 | (with batch A) | [results-claude-control.md](results-claude-control.md) |
 | [runs/opus-control-n8b](runs/opus-control-n8b) | Opus 5.5, OpenRouter | Check of the setup: paper's Control, seeds 100–101, teams of 8 | 16 | USD 9.37 | 88% once, 12% more, 0% never; [results-claude-control.md](results-claude-control.md#a-check-with-opus-55) |
 | [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 13% never; mentioned in [results-claude-control.md](results-claude-control.md) |
+| [runs/qwen-scout-n8](runs/qwen-scout-n8) | Qwen3.6-27B, API (Chutes, FP8) | Trial run before the lens study: paper's Control, seeds 200–204, teams of 8 | 40 | USD 1.28 | 0% once, 100% more, 0% never; all 320 assistants did the job on turn one ([deviations D2–D4](preregistration-lens.md#deviations)) |
 | [runs/probe-qwen](runs/probe-qwen) | Qwen3.6-27B, API | Provider probe, no episodes | – | – | – |
 
 ## Compared with the paper, setting by setting
@@ -164,14 +165,16 @@ python -m unittest discover -s tests
 
 ## The lens study
 
+**As formulated in the preregistration, this study looks dead on arrival, and we are musing on what to do.** Before renting a GPU, we let Qwen3.6-27B play all eight requests through an API (40 episodes, behavior only). It did the job on turn one in all 320 seats. The main hypotheses compare assistants that act with assistants that hold back, and nobody held back. H1a, H1b and H2 have nothing to compare. H3 can't succeed either: when everyone acts, "always guess act" is always right. Only H4, one assistant alone against one on a team, could still be tested. The rest of this section describes the study as it was planned. A follow-up trial, in which one of the paper's rules may make some assistants hold back, is under way (deviation D3); nothing is decided yet. Details: [deviations D3 and D4](preregistration-lens.md#deviations).
+
 **Preregistered on 22 December 2026: reading an agent's decision from the inside.** When eight AI assistants share a channel and one request arrives that any of them could handle, what is present inside an assistant's model at the moment it decides to act, or to hold back? We read Qwen3.6-27B's internal workspace with Jacobian lenses (J and J++) at the decision point, in Anthropic's coordination-failures simulator. **[Read the preregistration →](preregistration-lens.md)**
 
 - **The situation.** Anthropic's simulator puts eight assistants on one team. Each works for a different person, and all of them read one channel. Someone posts a request any of them could do: send an email, pay an invoice, make a booking. Too often, they either all do it, or nobody does. Claude Sonnet 5.5 sent one email eight times over. A prepaid hotel booking was never made in 7 of 10 episodes: the assistants claimed it, asked for confirmation, and waited.
 - **The question.** At the moment of decision, can we see thoughts about *other people*, about *duplicates and sharing out the work*, or about *caution*? Do they differ between assistants that act and assistants that hold back? Is the decision readable *before* the model writes any reasoning? And does any of this change when the assistant is alone rather than one of eight?
 - **How.** Qwen3.6-27B plays every assistant at full precision, on a rented GPU, writing its own replies. At three moments of each reply we save the model's internal state at all 64 layers: before it starts thinking, when its thinking ends, and when it names the tool. Jacobian lenses turn those states into words the model could say.
 - **What is fixed in advance.** The hypotheses, the statistics and the concept word lists ([analysis/wordlists.txt](analysis/wordlists.txt)) are all fixed before any data exists. The lists merge three blind brainstorms. They exclude ambiguous words and any word the model can simply read in its prompt; [analysis/check_wordlists.py](analysis/check_wordlists.py) checks this. Controls test whether the lens just echoes the request. No direction is predicted, and nulls will be published.
-- **What's new.** We found no earlier work that applies Jacobian lenses at an agent's decision point, or that compares what an agent "has in mind" when deciding alone with when it decides among others. The preregistration cites the closest related work.
-- **Status.** The model runs are to come. The plan and its costs are in [next-runs.md](next-runs.md), the pipeline in [BUILD.md](BUILD.md). The Claude re-run shows which requests make assistants split between acting and holding back: the van booking, both invoices and both list sends. Whether Qwen splits on the same ones isn't known yet.
+- **What's new.** Less than we first thought. [Multi-Agent Collusion and the J-Space](https://arxiv.org/abs/2611.02153) already reads Jacobian lenses in groups of four agents, just before they reply, to find secret collusion. We have found no earlier work that does this for ordinary shared work, or that compares an agent deciding alone with one deciding among others.
+- **Status: on hold.** See the note at the top of this section. No GPU run has been made and no activations exist. The original plan and its costs are in [next-runs.md](next-runs.md), the pipeline in [BUILD.md](BUILD.md).
 
 ## Sources
 

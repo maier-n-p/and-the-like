@@ -182,3 +182,17 @@ Changes made after registration. The text above stays as registered. Each deviat
 - **Why.** A rule may make some assistants hold back, which gives an act-versus-hold split. The worlds match the D2 scout seat for seat (same roster, tool orders and request), and the only difference in the text is the rule's sentence. So each seat can also be compared with itself across conditions: acting without the rule, and acting or holding back with it.
 - **Code.** The runner gains a `--remedy` option for the paper's remedies that only add a sentence (`owner`, `rule-alpha`, `rule-first`). Their wording and handling stay in the vendored world.
 - **Not decided yet.** Whether and how the lens study changes. Any change will be a further deviation, decided after these scouts, will say so, and will be committed before any GPU run. The scouts are never part of the lens analysis.
+
+### D4. The GPU run is on hold (22 December 2026, decided after the D2 scout)
+
+- **Why.** As D3 says, H1a, H1b, H2 and H3 can't be tested on Qwen's Control. H3 fails for its own reason: when every assistant acts, always guessing the most common action is always right, so nothing can beat it. Only H4, alone against on a team, could still be tested.
+- **Limits of the scout.** It ran through an API at FP8, on seeds 200–204. The full-precision model could differ a little, but going from none to at least 10 of 80 on two requests is not something we expect.
+- **What changes.** As registered, the study is dead on arrival, so the GPU run is on hold. No activations have been recorded. If the study goes on with a rule, another model or other requests, the main comparison becomes a different one, and it gets its own preregistration.
+- **Data.** [runs/qwen-scout-n8](runs/qwen-scout-n8): 40 episodes, every one done more than once.
+- **Seen when decided:** the D2 scout's results.
+
+### D5. The novelty claim in section 2 is too strong (22 December 2026)
+
+- **What changes.** Section 2 says that no prior work applies Jacobian lenses at an agent's decision point or in a multi-agent coordination setting. [Multi-Agent Collusion and the J-Space](https://arxiv.org/abs/2611.02153) (November 2026) reads the Jacobian lens in groups of four agents, at the token where each reply starts, to detect secret collusion.
+- **What is left of the claim.** We have found no earlier work that does this for ordinary shared work, where assistants decide whether to act or hold back, or that compares an agent alone with an agent among others.
+- **Seen when decided:** the D2 scout's results. They have no bearing on this change.
