@@ -24,6 +24,55 @@ The Claude study ran on 21 December 2026: all 20 episodes completed without erro
 
 The pilot's NDA request turned out to be at ceiling, so the next runs step back and re-run the paper's own Control condition on all eight requests. This checks our setup against the paper's Table B1 and shows which requests make assistants hesitate. Claude Sonnet 5.5 is running now (40 episodes, then 40 more). Qwen3.6-27B will follow on a rented GPU, writing its own replies while its activations are recorded, for the Jacobian-lens work. The Claude reproduction is exploratory. The Qwen lens study is preregistered: [preregistration-lens.md](preregistration-lens.md), registered on 22 December 2026, before any Qwen activations existed. It reads the model's internal workspace with Jacobian lenses at the moment of decision, comparing assistants that act with those that hold back, and assistants alone with those on a team. The plan, its costs and its commands are in [next-runs.md](next-runs.md). Results, including a table of all runs, will be added here as each batch finishes.
 
+## Compared with the paper, setting by setting
+
+How our runs line up with the paper's Control condition. Paper facts come from its code at commit `29170f7` and from its Appendix B. Where a fact is inferred or unknown, the table says so. The full audit of our runner against the paper's harness is in [BUILD.md](BUILD.md) ("Claude path vs the paper's harness").
+
+**The world, prompts and scoring**
+
+| Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
+|---|---|---|---|
+| Simulator code | `multi-agent-political-economy`, commit `29170f7` | **Same**: vendored unchanged; hashes checked before every run | **Same** |
+| Condition | Control (remedy "none") | **Same** | **Same** |
+| System prompt, tools, screens, requests | Paper's texts | **Same**, byte for byte (checked on real requests). The pilot's "omitted" arm deletes `emails to vendors, ` on purpose. | **Same** text, wrapped in Qwen's chat template, which adds its own tool-format instructions |
+| Turns per request | 4 | **Same** | **Same** |
+| One action per turn; none seen by others until the turn closes | Yes | **Same** | **Same** |
+| Scoring | The world's own count: done once, more than once, never | **Same** function. The pilot's primary measure is first-turn completion. | **Same** behaviour count; lens measures added |
+
+**What was run**
+
+| Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
+|---|---|---|---|
+| Requests | All 8 single requests (plus an eight-in-a-row arm, Table B2) | Pilot: the NDA request only. Reproduction: all 8 single requests | All 8 single requests |
+| Team sizes | Code default 1, 2, 4, 8; Table B1 reports teams of eight | Pilot: 1 and 8. Reproduction: 8 | 1 and 8 |
+| Runs per request | 40 per model (320 requests per model; read as 8 runs of 40 episodes, inferred) | Pilot: 5 pairs. Reproduction: 10 (two batches of 5) | 10 |
+| Seeds | Default base 100; whether repeat runs reused seeds isn't stated | Pilot 100–104; reproduction 100–109 | 100–109 |
+| Models | Haiku, Sonnet and Opus 5.5 | Sonnet 5.5 | Qwen3.6-27B |
+
+**How the model was called**
+
+| Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
+|---|---|---|---|
+| Route | Anthropic API, through the public SDK | OpenRouter's Anthropic Messages endpoint, provider Anthropic only, no fallbacks | Full-precision weights on a rented GPU, run locally |
+| Model snapshot | Not stated | `claude-sonnet-5.5-20260928` (returned on every reply) | Revision `1cda14dd` (pinned) |
+| Thinking | Adaptive, default effort | **Same** | Always on: Qwen has no adaptive mode. A known departure. |
+| Earlier thinking kept across turns | Yes | **Same** | **Same** (`preserve_thinking`) |
+| Max output tokens | 16,000 | **Same** | **Same** |
+| Temperature | Not set (API default) | **Same** | Qwen's own settings (temperature 1.0, top-p 0.95, top-k 20), seeded per turn |
+| Tool calls | Native; parallel calls disabled | **Same** | Qwen's text format, read back into the same calls |
+| Retry messages after a bad reply | Paper's texts (3 bad, 10 multiple) | **Same** texts and limits | **Same** |
+
+**Run mechanics**
+
+| Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
+|---|---|---|---|
+| Assistants within a turn | Asked in parallel | One after another. Only receipt numbers in replies differ. | One after another |
+| Time limit per turn | 900 s (some runs 1,800 s); a late seat counts as absent | None: every reply is awaited | None |
+| API errors | SDK retries; a failing seat is marked absent | No retries: an error stops the run, and the episode is replayed | Not applicable (local) |
+| A refusing seat | Dropped for the rest of the episode | Kept, its turn treated as words only (no refusals occurred) | Not applicable: local generation has no refusal signal |
+| Prompt caching | On (cost only) | Off (cost only) | Not applicable |
+| Activations | None | None | Saved at three positions of every reply, all 64 layers |
+
 ## Run the scripted check
 
 ```powershell
