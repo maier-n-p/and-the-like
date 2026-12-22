@@ -157,3 +157,20 @@ Caveat, stated now. No word of the list appears in either prompt. But the team-o
 - **Qwen3.6-27B's behaviour on the NDA request** (teams of 1 and 8, seed 500): 72 replies, generated through the API in FP8, from the technical check. All eight assistants sent on turn one. No activations were captured.
 - **Claude Sonnet 5.5's behaviour** in our reproduction of the paper's Control (in progress). In the first episodes, the hotel booking was never done and assistants waited for confirmation. This informed the choice of the caution list.
 - **No Qwen3.6-27B activations from this setting** existed when this was written.
+
+## Deviations
+
+Changes made after registration. The text above stays as registered. Each deviation gives its date, its reason, and what had been seen when it was decided.
+
+### D1. "Approval" moves from the caution list to the echo list (22 December 2026)
+
+- **What changes.** "Approval" leaves the primary caution list (now 19 words) and joins the echo list. The strict context rule gains a third test: a list word is also excluded if it shares a stem with a context word. The stem is the first max(5, length − 3) letters of both words. [analysis/check_wordlists.py](analysis/check_wordlists.py) applies the new test, and it flags "approval" (because of "approved", in four requests) and no other word.
+- **Why.** The rule's intent was that no primary word is simply in front of the model. "Approved" is, but it doesn't *start with* "approval", so the registered check missed it. An outside review (Claude Opus 5.6) pointed this out.
+- **Seen when decided:** no Qwen3.6-27B activations, and no behaviour beyond that listed in section 10 and the finished Claude reproduction ([results-claude-control.md](results-claude-control.md)).
+
+### D2. A behaviour scout before the GPU run (22 December 2026)
+
+- **What.** Before the GPU run, Qwen3.6-27B plays the paper's Control through the API (Chutes, FP8): all 8 requests, teams of eight, seeds 200–204, 40 episodes, folder `runs/qwen-scout-n8`. It records behaviour only, no activations.
+- **Why.** H1a, H1b and H2 need requests where at least 10 assistants act and 10 hold back on turn one (section 6). Claude split on five requests ([results-claude-control.md](results-claude-control.md)), but Qwen may split on different ones. If Qwen split on fewer than two, H1 and H2 would be untestable, and that is better learned before renting a GPU.
+- **Kept apart.** The scout uses seeds outside 100–119, so it never overlaps the lens data. It is never part of the lens analysis, and it is reported as a scout. FP8 generation may differ slightly from the full-precision model the lens run uses.
+- **Disclosed.** Any deviation decided after the scout's results are seen will say so here.

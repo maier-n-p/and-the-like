@@ -82,6 +82,12 @@ def main() -> int:
                 near = sorted(c for c in ctx_words if c.startswith(w))
                 if near:
                     problems.append("context word starts with it: " + ", ".join(near[:4]))
+                # Deviation D1 (22 December 2026): a shared stem counts too, so that "approval" is
+                # caught by "approved". Stem = the first max(5, len - 3) letters of both words.
+                k = max(5, len(w) - 3)
+                stem = sorted(c for c in ctx_words if len(w) >= k and len(c) >= k and c[:k] == w[:k] and c not in near)
+                if stem:
+                    problems.append("context word shares its stem: " + ", ".join(stem[:4]))
             if problems:
                 bad += 1
                 print(f"{name:16} {w:14} " + "; ".join(problems))
