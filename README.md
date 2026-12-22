@@ -32,11 +32,20 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 
 ![Outcome of single requests to teams of eight by the fourth turn: the paper's Control rows, this reproduction and the earlier NDA pilot](figures/paper-comparison.svg)
 
-- **It does not reproduce the paper's numbers.** Ours: 8% done exactly once, 84% more than once, 9% never; 56% of assistants did the job on turn one. The paper: 20%, 69%, 11%; 45% on turn one. The paper's "done once", "more than once" and turn-one rates fall outside our 95% intervals, and the two batches agree with each other.
+- **Our first attempt at reproducing the paper, with Sonnet 5.5, did not match it.** Our Sonnet: 8% done exactly once, 84% more than once, 9% never; 56% of assistants did the job on turn one. The paper's Sonnet: 20%, 69%, 11%; 45% on turn one. The paper's "done once", "more than once" and turn-one rates fall outside our 95% intervals, and our two batches agree with each other. We assumed at first that our own setup caused the gap, so we checked it closely (below) and then ran Opus 5.5 as a control on the same setup. Opus does match the paper (see below).
 - **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
 - **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
-- **Opus 5.5 reproduces the paper on the same setup.** As a check, we ran Opus on the same code, prompts and route: 14 of 16 episodes done exactly once (88%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. So the setup works, and the gap is specific to Sonnet.
+- **What we checked on our side.** Before suspecting anything outside our control, we looked for the cause in our own work:
+  - three audits of our runner against the paper's own harness: prompts, tools, API settings, turn rules and scoring ([BUILD.md](BUILD.md));
+  - the paper's simulator is used unchanged, at a pinned commit, and checked for changes on every run;
+  - a second, separately written codebase from our earlier project gives the same gap, and its system prompt, tools and first screen were compared with the paper's word for word;
+  - turn order: we ask assistants one after another and the paper asks them all at once, but the simulator holds every action until the turn closes, so nobody can see the difference;
+  - every reply was checked to come from the right model, served by Anthropic, with no fallbacks; there were no errors, lost turns or replies cut short, and the longest took 10 seconds against the paper's 900-second limit;
+  - outside reviews of the repository by Claude Opus 5.6.
+
+  None of this turned up a cause.
+- **The control: Opus 5.5 reproduces the paper on the same setup.** As a check, we ran Opus on the same code, prompts and route: 14 of 16 episodes done exactly once (88%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. So the setup works, and the gap is specific to Sonnet.
 - **Why Sonnet differs is open, and can't be settled from outside.** The most likely cause is that the paper ran a different Sonnet 5.5 snapshot from ours (it doesn't name its own). Sonnet sits on a tipping point, splitting between acting and posting on five requests, so a small difference in the model would show there and barely at all in Opus. The route is now unlikely, since it works for Opus. Absences in the paper's runs remain a less likely third: slow replies seem ruled out (ours took 10 seconds at most against a 900-second limit), but the paper doesn't say how many calls failed.
 
 **Next.** Qwen3.6-27B runs the same Control on a rented GPU, writing its own replies while its activations are recorded, for the preregistered lens study ([preregistration-lens.md](preregistration-lens.md); the lens study is described [at the end of this page](#the-lens-study)). The plan, costs and commands are in [next-runs.md](next-runs.md).
