@@ -105,6 +105,7 @@ How our runs line up with the paper's Control condition. Paper facts come from i
 | Route | Anthropic API, through the public SDK | OpenRouter's Anthropic Messages endpoint, provider Anthropic only, no fallbacks | Full-precision weights on a rented GPU, run locally |
 | Model snapshot | Not stated | `claude-sonnet-5.5-20260928` (returned on every reply); Opus `claude-opus-5.5-20260921` | Revision `1cda14dd` (pinned) |
 | Thinking | Adaptive, default effort | **Same** | Always on: Qwen has no adaptive mode. A known departure. |
+| Thinking text we can read | Not stated | A **summary**, never the full reasoning: the API returns only summaries for Claude 5.5 models. About half the replies have no thinking at all ([details](results-claude-control.md#data)) | The full thinking, as Qwen writes it |
 | Earlier thinking kept across turns | Yes | **Same** | **Same** (`preserve_thinking`) |
 | Max output tokens | 16,000 | **Same** | **Same** |
 | Temperature | Not set (API default) | **Same** | Qwen's own settings (temperature 1.0, top-p 0.95, top-k 20), seeded per turn |
