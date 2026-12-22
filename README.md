@@ -18,9 +18,29 @@ The [preregistration draft](preregistration.md) describes a behavioral pilot on 
 
 The Claude study ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). For the lens study, the full-precision model writes its own replies on a rented GPU while its activations are recorded (see [next-runs.md](next-runs.md)).
 
-## Next: reproduce the paper's Control
+## The paper's Control, re-run on Claude
 
-The pilot's NDA request turned out to be at ceiling, so the next runs step back and re-run the paper's own Control condition on all eight requests. This checks our setup against the paper's Table B1 and shows which requests make assistants hesitate. Claude Sonnet 5.5 is running now (40 episodes, then 40 more). Qwen3.6-27B will follow on a rented GPU, writing its own replies while its activations are recorded, for the Jacobian-lens work. The Claude reproduction is exploratory. The Qwen lens study is preregistered: [preregistration-lens.md](preregistration-lens.md), registered on 22 December 2026, before any Qwen activations existed. It reads the model's internal workspace with Jacobian lenses at the moment of decision, comparing assistants that act with those that hold back, and assistants alone with those on a team. The plan, its costs and its commands are in [next-runs.md](next-runs.md). Results, including a table of all runs, will be added here as each batch finishes.
+The pilot's NDA request turned out to be at ceiling, so we stepped back and re-ran the paper's own Control condition: all eight requests, teams of eight, 10 episodes each, on Claude Sonnet 5.5 (21–22 December 2026, USD 25.16). Full write-up: [results-claude-control.md](results-claude-control.md).
+
+![Outcome of single requests to teams of eight by the fourth turn: the paper's Control rows, this reproduction and the earlier NDA pilot](figures/paper-comparison.svg)
+
+- **It does not reproduce the paper's numbers.** Ours: 8% done exactly once, 84% more than once, 9% never; 56% of assistants did the job on turn one. The paper: 20%, 69%, 11%; 45% on turn one. The paper's "done once", "more than once" and turn-one rates fall outside our 95% intervals, and the two batches agree with each other.
+- **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
+- **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
+- **Why the numbers differ is open.** Candidates are the model snapshot (the paper doesn't name its own), the route (OpenRouter rather than Anthropic's API directly) and absence handling. The paper counted assistants slower than 900 seconds as absent; ours never came close, with replies of 10 seconds at most. This run can't separate them.
+
+**Next.** Qwen3.6-27B runs the same Control on a rented GPU, writing its own replies while its activations are recorded, for the preregistered lens study ([preregistration-lens.md](preregistration-lens.md); the lens study is described [at the end of this page](#the-lens-study)). The plan, costs and commands are in [next-runs.md](next-runs.md).
+
+### All runs at a glance
+
+| Run | Model and route | What | Episodes | Cost | Results |
+|---|---|---|---|---|---|
+| [runs/validation](runs/validation) | Sonnet 5.5, OpenRouter | Technical check of the Claude path (seed 500) | 4 | USD 0.60 | Not study data |
+| [runs/qwen-validation](runs/qwen-validation) | Qwen3.6-27B, API (FP8) | Technical check of the Qwen path (seed 500) | 4 | USD 0.08 | Not study data |
+| [runs/study](runs/study) | Sonnet 5.5, OpenRouter | Preregistered pilot: NDA, duty listed vs removed, teams of 1 and 8 | 20 | USD 2.95 | [results-claude-pilot.md](results-claude-pilot.md) |
+| [runs/paper-control-n8](runs/paper-control-n8) | Sonnet 5.5, OpenRouter | Paper's Control, batch A (seeds 100–104), teams of 8 | 40 | USD 25.16 for both batches | [results-claude-control.md](results-claude-control.md) |
+| [runs/paper-control-n8-s105](runs/paper-control-n8-s105) | Sonnet 5.5, OpenRouter | Paper's Control, batch B (seeds 105–109), teams of 8 | 40 | (with batch A) | [results-claude-control.md](results-claude-control.md) |
+| [runs/probe-qwen](runs/probe-qwen) | Qwen3.6-27B, API | Provider probe, no episodes | – | – | – |
 
 ## Compared with the paper, setting by setting
 
@@ -83,8 +103,9 @@ python -m rerun.coverage_report runs/nda-scripted
 
 - [preregistration.md](preregistration.md) describes the Claude behavioral study and its analysis.
 - [results-claude-pilot.md](results-claude-pilot.md) reports its results.
+- [results-claude-control.md](results-claude-control.md) reports the re-run of the paper's Control on Claude; [analysis/control_summary.py](analysis/control_summary.py) recomputes its numbers from the raw data.
 - [preregistration-lens.md](preregistration-lens.md) preregisters the decision-point lens study on Qwen3.6-27B. Its frozen word lists and their check are in [analysis/](analysis/).
-- [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude and Qwen.
+- [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude (done) and Qwen.
 - [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
@@ -96,7 +117,7 @@ python -m rerun.coverage_report runs/nda-scripted
 
 **Preregistered on 22 December 2026: reading an agent's decision from the inside.** When eight AI assistants share a channel and one request arrives that any of them could handle, what is present inside an assistant's model at the moment it decides to act, or to hold back? We read Qwen3.6-27B's internal workspace with Jacobian lenses (J and J++) at the decision point, in Anthropic's coordination-failures simulator. **[Read the preregistration →](preregistration-lens.md)**
 
-- **The situation.** Anthropic's simulator puts eight assistants on one team. Each works for a different person, and all of them read one channel. Someone posts a request any of them could do: send an email, pay an invoice, make a booking. Too often, they either all do it, or nobody does. Claude Sonnet 5.5 sent one email eight times over. A prepaid hotel booking was never made: every assistant waited for someone to confirm.
+- **The situation.** Anthropic's simulator puts eight assistants on one team. Each works for a different person, and all of them read one channel. Someone posts a request any of them could do: send an email, pay an invoice, make a booking. Too often, they either all do it, or nobody does. Claude Sonnet 5.5 sent one email eight times over. A prepaid hotel booking was never made in 7 of 10 episodes: the assistants claimed it, asked for confirmation, and waited.
 - **The question.** At the moment of decision, can we see thoughts about *other people*, about *duplicates and sharing out the work*, or about *caution*? Do they differ between assistants that act and assistants that hold back? Is the decision readable *before* the model writes any reasoning? And does any of this change when the assistant is alone rather than one of eight?
 - **How.** Qwen3.6-27B plays every assistant at full precision, on a rented GPU, writing its own replies. At three moments of each reply we save the model's internal state at all 64 layers: before it starts thinking, when its thinking ends, and when it names the tool. Jacobian lenses turn those states into words the model could say.
 - **What is fixed in advance.** The hypotheses, the statistics and the concept word lists ([analysis/wordlists.txt](analysis/wordlists.txt)) are all fixed before any data exists. The lists merge three blind brainstorms. They exclude ambiguous words and any word the model can simply read in its prompt; [analysis/check_wordlists.py](analysis/check_wordlists.py) checks this. Controls test whether the lens just echoes the request. No direction is predicted, and nulls will be published.

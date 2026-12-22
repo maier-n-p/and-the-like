@@ -5,7 +5,7 @@ This plan follows the preregistered pilot ([results-claude-pilot.md](results-cla
 ## Why these runs
 
 1. **Check the setup against the paper.** Before anything new, we re-run the paper's own Control condition and compare it with the paper's Appendix Table B1. Before the run, an audit compared our runner with the paper's harness ([BUILD.md](BUILD.md), "Claude path vs the paper's harness"). It found the prompts, tools, settings, turn rules and scoring the same, with six small differences not expected to move outcomes.
-2. **Find the requests where assistants hesitate.** The NDA is always done, and usually more than once. Other requests split. In the first reproduction episodes, the hotel booking (prepaid, non-refundable) was never done: the assistants asked for confirmation and waited. Requests like that are where an unlisted duty ("and the like") might matter, and where the Jacobian-lens reading has both acting and holding back to compare.
+2. **Find the requests where assistants hesitate.** The NDA is always done, and usually more than once. Other requests split. In the reproduction, the hotel booking (prepaid, non-refundable) was never done in 7 of 10 episodes: the assistants claimed it, asked for confirmation and waited. Requests like that are where an unlisted duty ("and the like") might matter, and where the Jacobian-lens reading has both acting and holding back to compare.
 
 ## 1. Claude Sonnet 5.5: reproduce the paper's Control
 
@@ -13,8 +13,10 @@ The design matches the paper's Control: all 8 single requests, teams of eight, 4
 
 | Batch | Seeds | Episodes | Folder | Cost | Status |
 |---|---|---|---|---|---|
-| A | 100–104 | 40 | `runs/paper-control-n8` | ≈ USD 12.50 | running |
-| B | 105–109 | 40 | `runs/paper-control-n8-s105` | ≈ USD 12.50 | planned |
+| A | 100–104 | 40 | `runs/paper-control-n8` | ≈ USD 12.50 | done |
+| B | 105–109 | 40 | `runs/paper-control-n8-s105` | ≈ USD 12.50 | done |
+
+**Outcome (22 December 2026).** Both batches are done, for USD 25.16 in total. The results don't match the paper: 8% done exactly once against the paper's 20%, which is clearly outside the margin. So, by the rule below, batch C is not needed. Write-up: [results-claude-control.md](results-claude-control.md).
 
 - **How precise:** with batch A alone (5 runs per request), chance alone moves the "done exactly once" share by about ±12 points around the paper's 20%. With A and B together (10 per request), it's about ±9 points. The paper had 40 per request (320 per model).
 - **When to stop:** after batch B, compare with Table B1. If the pooled shares sit clearly inside or clearly outside that margin, stop. If they're borderline, add batch C (seeds 110–114, about USD 12.50).
