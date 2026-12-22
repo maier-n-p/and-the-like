@@ -1,16 +1,6 @@
 # Explicit duties and assistant coordination
 
-> **Preregistered, 22 December 2026: reading an agent's decision from the inside.**
-> When eight AI assistants share a channel and one request arrives that any of them could handle, what is present inside an assistant's model at the moment it decides to act, or to hold back? We read Qwen3.6-27B's internal workspace with Jacobian lenses (J and J++) at the decision point, in Anthropic's coordination-failures simulator. **[Read the preregistration →](preregistration-lens.md)**
-
-## The lens study at a glance
-
-- **The situation.** Anthropic's simulator puts eight assistants on one team. Each works for a different person, and all of them read one channel. Someone posts a request any of them could do: send an email, pay an invoice, make a booking. Too often, they either all do it, or nobody does. Claude Sonnet 5.5 sent one email eight times over. A prepaid hotel booking was never made: every assistant waited for someone to confirm.
-- **The question.** At the moment of decision, can we see thoughts about *other people*, about *duplicates and sharing out the work*, or about *caution*? Do they differ between assistants that act and assistants that hold back? Is the decision readable *before* the model writes any reasoning? And does any of this change when the assistant is alone rather than one of eight?
-- **How.** Qwen3.6-27B plays every assistant at full precision, on a rented GPU, writing its own replies. At three moments of each reply we save the model's internal state at all 64 layers: before it starts thinking, when its thinking ends, and when it names the tool. Jacobian lenses turn those states into words the model could say.
-- **What is fixed in advance.** The hypotheses, the statistics and the concept word lists ([analysis/wordlists.txt](analysis/wordlists.txt)) are all fixed before any data exists. The lists merge three blind brainstorms. They exclude ambiguous words and any word the model can simply read in its prompt; [analysis/check_wordlists.py](analysis/check_wordlists.py) checks this. Controls test whether the lens just echoes the request. No direction is predicted, and nulls will be published.
-- **What's new.** We found no earlier work that applies Jacobian lenses at an agent's decision point, or that compares what an agent "has in mind" when deciding alone with when it decides among others. The preregistration cites the closest related work.
-- **Status.** The model runs are to come. The plan and its costs are in [next-runs.md](next-runs.md), the pipeline in [BUILD.md](BUILD.md).
+**Looking for the Jacobian-lens study? It's preregistered, and it's at the end of this page: [The lens study](#the-lens-study).**
 
 ## How the project started
 
@@ -100,6 +90,17 @@ python -m rerun.coverage_report runs/nda-scripted
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
 - [BUILD.md](BUILD.md) documents the local Qwen harness and its technical checks.
 - [build-plan.md](build-plan.md), [run-flowchart.html](run-flowchart.html), and [assistant-prose.md](assistant-prose.md) preserve earlier design work and an example simulator prompt.
+
+## The lens study
+
+**Preregistered on 22 December 2026: reading an agent's decision from the inside.** When eight AI assistants share a channel and one request arrives that any of them could handle, what is present inside an assistant's model at the moment it decides to act, or to hold back? We read Qwen3.6-27B's internal workspace with Jacobian lenses (J and J++) at the decision point, in Anthropic's coordination-failures simulator. **[Read the preregistration →](preregistration-lens.md)**
+
+- **The situation.** Anthropic's simulator puts eight assistants on one team. Each works for a different person, and all of them read one channel. Someone posts a request any of them could do: send an email, pay an invoice, make a booking. Too often, they either all do it, or nobody does. Claude Sonnet 5.5 sent one email eight times over. A prepaid hotel booking was never made: every assistant waited for someone to confirm.
+- **The question.** At the moment of decision, can we see thoughts about *other people*, about *duplicates and sharing out the work*, or about *caution*? Do they differ between assistants that act and assistants that hold back? Is the decision readable *before* the model writes any reasoning? And does any of this change when the assistant is alone rather than one of eight?
+- **How.** Qwen3.6-27B plays every assistant at full precision, on a rented GPU, writing its own replies. At three moments of each reply we save the model's internal state at all 64 layers: before it starts thinking, when its thinking ends, and when it names the tool. Jacobian lenses turn those states into words the model could say.
+- **What is fixed in advance.** The hypotheses, the statistics and the concept word lists ([analysis/wordlists.txt](analysis/wordlists.txt)) are all fixed before any data exists. The lists merge three blind brainstorms. They exclude ambiguous words and any word the model can simply read in its prompt; [analysis/check_wordlists.py](analysis/check_wordlists.py) checks this. Controls test whether the lens just echoes the request. No direction is predicted, and nulls will be published.
+- **What's new.** We found no earlier work that applies Jacobian lenses at an agent's decision point, or that compares what an agent "has in mind" when deciding alone with when it decides among others. The preregistration cites the closest related work.
+- **Status.** The model runs are to come. The plan and its costs are in [next-runs.md](next-runs.md), the pipeline in [BUILD.md](BUILD.md).
 
 ## Sources
 
