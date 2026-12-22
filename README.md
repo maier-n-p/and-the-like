@@ -26,7 +26,7 @@ The pilot's NDA request turned out to be at ceiling, so the next runs step back 
 
 ## Compared with the paper, setting by setting
 
-How our runs line up with the paper's Control condition. Paper facts come from its code at commit `29170f7` and from its Appendix B. Where a fact is inferred or unknown, the table says so. The full audit of our runner against the paper's harness is in [BUILD.md](BUILD.md) ("Claude path vs the paper's harness").
+How our runs line up with the paper's Control condition. Paper facts come from its code at commit `29170f7`, its [research article](https://www.anthropic.com/research/multi-agent-governance) and its Appendix B. Where a fact is inferred or unknown, the table says so. The full audit of our runner against the paper's harness is in [BUILD.md](BUILD.md) ("Claude path vs the paper's harness").
 
 **The world, prompts and scoring**
 
@@ -44,7 +44,7 @@ How our runs line up with the paper's Control condition. Paper facts come from i
 | Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
 |---|---|---|---|
 | Requests | All 8 single requests (plus an eight-in-a-row arm, Table B2) | Pilot: the NDA request only. Reproduction: all 8 single requests | All 8 single requests |
-| Team sizes | Code default 1, 2, 4, 8; Table B1 reports teams of eight | Pilot: 1 and 8. Reproduction: 8 | 1 and 8 |
+| Team sizes | 1, 2, 4 and 8 (the article). Table B1 reports teams of eight; the article gives first-turn rates for one (97% did the job) and eight (45%) | Pilot: 1 and 8. Reproduction: 8 | 1 and 8 |
 | Runs per request | 40 per model (320 requests per model; read as 8 runs of 40 episodes, inferred) | Pilot: 5 pairs. Reproduction: 10 (two batches of 5) | 10 |
 | Seeds | Default base 100; whether repeat runs reused seeds isn't stated | Pilot 100–104; reproduction 100–109 | 100–109 |
 | Models | Haiku, Sonnet and Opus 5.5 | Sonnet 5.5 | Qwen3.6-27B |
