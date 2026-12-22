@@ -59,6 +59,8 @@ Each request had 10 episodes. On turn one that is 80 assistants per request. "Wa
 Three audits found our runner matches the paper's prompts, tools, settings, turn rules and scoring ([BUILD.md](BUILD.md)). That doesn't mean the *run conditions* match. Three candidate causes remain:
 
 1. **The model snapshot.** We ran `claude-sonnet-5.5-20260928`. The paper doesn't name its snapshot.
+   - **An inference from dates, which makes this a weaker candidate.** The research article was published on 9 December 2026, and our snapshot is dated 28 September 2026. So the paper's runs most likely happened after this snapshot existed, and may well have used the same one.
+   - A different snapshot would fit only if the paper ran an earlier or internal version of Sonnet 5.5. Neither the article nor the appendix says which version it ran.
 2. **The route.** We went through OpenRouter with Anthropic as the provider; the paper presumably called Anthropic's API directly.
 3. **Absence handling, the least likely.** The paper counted an assistant as absent if it was slower than 900 seconds per look-in, or if its call failed. Ours always got to answer. Absences in the paper would lower its turn-one rate and its duplicates, which is the direction of the gap.
    - **Slow replies now look unlikely as a cause.** Our longest reply took 10 seconds, against the 900-second limit.
