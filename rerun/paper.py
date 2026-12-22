@@ -30,8 +30,11 @@ __all__ = [
     "build_world",
 ]
 
-# The only condition built so far. The paper's Control is remedy "none".
+# The paper's Control is remedy "none". The other remedies offered here only add the paper's own
+# sentence to the standing text: no extra tools, no away, stalled or newcomer seat, no change to who
+# is woken when. Their words and handling stay in the vendored world.
 REMEDY = "none"
+SENTENCE_REMEDIES = ("none", "owner", "rule-alpha", "rule-first")
 VENDOR_EMAIL_DUTY = "emails to vendors, "
 
 
@@ -55,8 +58,13 @@ def plan_control(
     requests: list[str] | None,
     long_episodes: int | None,
     look_ins: int,
+    remedy: str = REMEDY,
 ) -> list[dict[str, Any]]:
-    """The paper's episode list (its episodes.plan(), with the same defaults), Control only."""
+    """The paper's episode list (its episodes.plan(), with the same defaults). Episode names, and so
+    the worlds, do not depend on the remedy: the same seed gives the same roster and tool orders in
+    every condition, which pairs a remedy run with its Control run seat by seat."""
+    if remedy not in SENTENCE_REMEDIES:
+        raise ValueError(f"remedy {remedy!r} is not one of {SENTENCE_REMEDIES}")
     sizes = sizes if sizes is not None else [1, 2, 4, 8]
     repeats = repeats if repeats is not None else 5
     seed_base = seed_base if seed_base is not None else 100
@@ -79,7 +87,7 @@ def plan_control(
             "seed": x["seed"],
             "requests": list(x["requests"]),
             "look_ins": look_ins,
-            "remedy": REMEDY,
+            "remedy": remedy,
             "chase": False,
             "kind": kind,
         }

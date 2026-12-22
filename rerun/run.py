@@ -29,7 +29,7 @@ from typing import Any
 
 from .check_vendor import COMMIT
 from .conversation import Call, ClaudeSeat, EndOfTurn, QwenSeat, Seat
-from .paper import T, VENDOR_EMAIL_DUTY, api_tools, build_world, plan_control, plan_nda_coverage, seat_prompt
+from .paper import SENTENCE_REMEDIES, T, VENDOR_EMAIL_DUTY, api_tools, build_world, plan_control, plan_nda_coverage, seat_prompt
 from .qwen_format import qwen_tools
 
 
@@ -43,6 +43,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(prog="python -m rerun.run")
     ap.add_argument("--backend", choices=["hf", "openrouter", "qwen-api", "scripted"], required=True)
     ap.add_argument("--study", choices=["control", "nda-coverage"], default="control")
+    ap.add_argument("--remedy", choices=list(SENTENCE_REMEDIES), default="none",
+                    help="control study only: the paper's remedy (default none, the Control)")
     ap.add_argument("--model-path", help="hf: weights to load (a folder or HF id)")
     ap.add_argument(
         "--template-dir",
@@ -82,6 +84,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if a.backend == "openrouter" and not (a.thinking and a.preserve_thinking):
         ap.error("--backend openrouter requires --thinking on --preserve-thinking yes")
     if a.study == "nda-coverage":
+        if a.remedy != "none":
+            ap.error("--study nda-coverage runs with remedy none only")
         if a.kind != "single" or a.requests is not None or a.long_episodes is not None:
             ap.error("--study nda-coverage uses one fixed single request (email_nda)")
         if a.look_ins not in (1, 4):
@@ -249,14 +253,16 @@ def main(argv: list[str] | None = None) -> None:
             requests=a.requests,
             long_episodes=a.long_episodes,
             look_ins=a.look_ins,
+            remedy=a.remedy,
         )
     if a.limit is not None:
         episodes = episodes[: a.limit]
     manifest_path = out / "manifest.json"
     manifest = {
-        "args": {k: v for k, v in vars(a).items() if k != "out"},
+        # remedy is left out when it is none, so manifests written before the option existed still match
+        "args": {k: v for k, v in vars(a).items() if k != "out" and not (k == "remedy" and v == "none")},
         "paper_commit": COMMIT,
-        "condition": "Control (remedy none)",
+        "condition": "Control (remedy none)" if a.remedy == "none" else f"remedy {a.remedy}",
         "episodes": [e["name"] for e in episodes],
         "python": platform.python_version(),
     }
