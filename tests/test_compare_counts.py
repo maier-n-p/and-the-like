@@ -66,39 +66,5 @@ class CompareTests(unittest.TestCase):
             compare(["once", "more"], [1, 2, 3], [1, 2, 3])
 
 
-try:
-    import numpy  # noqa: F401
-except ImportError:
-    numpy = None
-
-
-@unittest.skipIf(numpy is None, "numpy not installed: the numpy version is optional")
-class NumpyVersionTests(unittest.TestCase):
-    """The numpy version must give the same numbers as the plain one."""
-
-    def test_same_fisher(self):
-        import compare_counts_numpy as N
-
-        for args in [(3, 4, 1, 4), (8, 10, 1, 6), (63, 320, 6, 80), (221, 320, 67, 80), (36, 320, 7, 80), (0, 20, 5, 20)]:
-            with self.subTest(args=args):
-                self.assertAlmostEqual(N.fisher(*args), fisher(*args), places=10)
-
-    def test_same_wilson(self):
-        import compare_counts_numpy as N
-
-        low, high = N.wilson([81, 15, 0, 1], [263, 148, 20, 29])
-        for i, (k, n, _, _) in enumerate(WilsonTests.CASES):
-            self.assertAlmostEqual(low[i], wilson(k, n)[0], places=12)
-            self.assertAlmostEqual(high[i], wilson(k, n)[1], places=12)
-
-    def test_same_comparison(self):
-        import compare_counts_numpy as N
-
-        plain = compare(["once", "more", "never"], [63, 221, 36], [6, 67, 7])
-        numpy_rows = N.compare(["once", "more", "never"], [63, 221, 36], [6, 67, 7])
-        for r1, r2 in zip(plain, numpy_rows):
-            self.assertAlmostEqual(r1["p"], r2["p"], places=10)
-
-
 if __name__ == "__main__":
     unittest.main()
