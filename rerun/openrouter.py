@@ -16,9 +16,13 @@ from urllib.request import Request, urlopen
 from .conversation import Generation
 
 ENDPOINT = "https://openrouter.ai/api/v1/messages"
-MODEL = "anthropic/claude-sonnet-5.5"
+# The paper's models that this backend may call. Sonnet 5.5 is the default (all earlier runs).
+MODELS = {
+    "sonnet-5.5": ("anthropic/claude-sonnet-5.5", r"(?:anthropic/)?claude-sonnet-5[.-]5(?:-\d{8})?"),
+    "opus-5.5": ("anthropic/claude-opus-5.5", r"(?:anthropic/)?claude-opus-5[.-]5(?:-\d{8})?"),
+}
+MODEL = MODELS["sonnet-5.5"][0]
 ROUTING = {"only": ["anthropic"], "allow_fallbacks": False}
-MODEL_PATTERN = re.compile(r"(?:anthropic/)?claude-sonnet-5[.-]5(?:-\d{8})?")
 TIMEOUT_SECONDS = 900
 
 
@@ -42,7 +46,9 @@ class OpenRouterError(RuntimeError):
 class OpenRouterBackend:
     thinking = True
 
-    def __init__(self, max_new_tokens: int) -> None:
+    def __init__(self, max_new_tokens: int, model: str = "sonnet-5.5") -> None:
+        self.model, pattern = MODELS[model]
+        self.model_pattern = re.compile(pattern)
         self._key = os.environ.get("OPENROUTER_API_KEY", "").strip()
         if not self._key:
             raise SystemExit("Set OPENROUTER_API_KEY in the shell before running the API backend.")
@@ -52,7 +58,7 @@ class OpenRouterBackend:
         self.facts = {
             "backend": "openrouter",
             "endpoint": ENDPOINT,
-            "model": MODEL,
+            "model": self.model,
             "provider": ROUTING,
             "thinking": {"type": "adaptive"},
             "tool_choice": {"type": "auto", "disable_parallel_tool_use": True},
@@ -86,7 +92,7 @@ class OpenRouterBackend:
 
     def generate(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Generation:
         body = {
-            "model": MODEL,
+            "model": self.model,
             "max_tokens": self.max_new_tokens,
             "provider": ROUTING,
             "thinking": self.facts["thinking"],
@@ -124,7 +130,7 @@ class OpenRouterBackend:
         if not isinstance(response, dict) or response.get("type") != "message":
             raise OpenRouterError("Expected a native Anthropic message response. See api.jsonl.")
         returned_model = response.get("model")
-        if not isinstance(returned_model, str) or not MODEL_PATTERN.fullmatch(returned_model):
+        if not isinstance(returned_model, str) or not self.model_pattern.fullmatch(returned_model):
             raise OpenRouterError(f"Unexpected returned model: {returned_model!r}")
         metadata = response.get("openrouter_metadata") or {}
         endpoints = (metadata.get("endpoints") or {}).get("available") or []

@@ -52,6 +52,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument("--api-model", choices=["qwen3.6-27b", "qwen3.5-122b"], default="qwen3.6-27b",
                     help="qwen-api: which model OpenRouter serves")
+    ap.add_argument("--claude-model", choices=["sonnet-5.5", "opus-5.5"], default="sonnet-5.5",
+                    help="openrouter: which of the paper's Claude models (default sonnet-5.5)")
     ap.add_argument("--provider", help="qwen-api: OpenRouter provider tag (see rerun.probe_qwen_api)")
     ap.add_argument("--policy", default="first", help="scripted: nobody, everyone, first, messy")
     # Deliberately no defaults: these are design decisions for the pre-registration
@@ -259,8 +261,8 @@ def main(argv: list[str] | None = None) -> None:
         episodes = episodes[: a.limit]
     manifest_path = out / "manifest.json"
     manifest = {
-        # remedy is left out when it is none, so manifests written before the option existed still match
-        "args": {k: v for k, v in vars(a).items() if k != "out" and not (k == "remedy" and v == "none")},
+        # remedy and claude_model are left out at their defaults, so manifests written before the option existed still match
+        "args": {k: v for k, v in vars(a).items() if k != "out" and (k, v) not in (("remedy", "none"), ("claude_model", "sonnet-5.5"))},
         "paper_commit": COMMIT,
         "condition": "Control (remedy none)" if a.remedy == "none" else f"remedy {a.remedy}",
         "episodes": [e["name"] for e in episodes],
@@ -292,7 +294,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.backend == "openrouter":
         from .openrouter import OpenRouterBackend
 
-        inner = OpenRouterBackend(a.max_new_tokens)
+        inner = OpenRouterBackend(a.max_new_tokens, model=a.claude_model)
     elif a.backend == "qwen-api":
         from .qwen_api import QwenAPIBackend
 
