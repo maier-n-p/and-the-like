@@ -12,13 +12,15 @@
 
 ## How the project started
 
+This project grew out of reading Anthropic's [research on multi-agent coordination](https://www.anthropic.com/research/multi-agent-governance) closely. We found it a very interesting piece of work, and its released code is what made everything here possible.
+
 **Where the name comes from.** The paper's system prompt tells each assistant that it helps with "emails to vendors, invoices, bookings, sends to the partner mailing lists **and the like**." While the author was reading the paper in depth, down to the request texts in its code, she noticed that its eight requests are exactly two of each named kind:
 - **emails to vendors:** an NDA to a print shop, a headcount to a caterer;
 - **invoices:** the AV company, the coach company;
 - **bookings:** a van, hotel rooms;
 - **partner list sends:** a date change, a price list.
 
-No request falls under "and the like". So the experiment only tests duties the prompt spells out, never one an assistant has to infer is its own. That is a reasonable design choice for the paper's question. As far as we can tell, the paper's text doesn't mention it; it shows only in the code (`coordination_failures/texts.py`). Real work, though, is mostly "and the like". Whether an assistant treats an unnamed duty as its own, and whether that changes how a team coordinates, is the question this project started from. 
+No request falls under "and the like", so every request is a duty the prompt spells out. That makes sense for the paper's question: it separates *who* does a job from *whether* it is anyone's job at all. It is easy to miss, because it shows in the request texts in the code (`coordination_failures/texts.py`) rather than in the paper's text. It made us curious about the other side, since much everyday work is "and the like". Whether an assistant treats an unnamed duty as its own, and whether that changes how a team coordinates, is the question this project started from.
 
 The first study tested whether AI assistants are more or less likely to act when the system prompt explicitly lists the work as part of their duties. Both conditions used Anthropic's original request to send a vendor a countersigned NDA. One used the original Control prompt. The other deleted exactly `emails to vendors, ` from the duties sentence.
 
@@ -44,6 +46,7 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
 - **Our first attempt at reproducing the paper, with Sonnet 5.5, did not match it.** Our Sonnet: 8% (7.5%)[^exact] done exactly once, 84% more than once, 9% never; 56% of assistants did the job on turn one. The paper's Sonnet: 20%, 69%, 11%; 45% on turn one. The paper's "done once", "more than once" and turn-one rates fall outside our 95% intervals, and our two batches agree with each other. We assumed at first that our own setup caused the gap, so we checked it closely (below) and then ran Opus 5.5 as a control on the same setup. Opus does match the paper (see below).
 - **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
+- **The paper's numbers are pooled.** Its tables combine all eight requests, which suits its question about coordination in general. In our runs, though, the requests behave very differently, and from outside we can't tell whether the paper's own data splits the same way ([more](results-claude-control.md#by-request)).
 - **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
 - **What we checked on our side.** Before suspecting anything outside our control, we looked for the cause in our own work:
   - an audit of our runner against the paper's own harness: prompts, tools, API settings, turn rules and scoring ([BUILD.md](BUILD.md));
@@ -56,6 +59,20 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
   None of this turned up a cause.
 - **A check with Opus 5.5 came out as the paper reports.** On the same code, prompts and route: 14 of 16 episodes done exactly once (87.5%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. That rules out a gross fault in our setup. It does not rule out a smaller one, or one that only affects Sonnet: with 16 episodes, the interval is 64–97%.
 - **Why Sonnet differs is open, and can't be settled from outside.** One candidate is that the paper ran a different Sonnet 5.5 snapshot from ours (it doesn't name its own). Another is the route, or something else in our setup, if it affects Sonnet and not Opus. OpenRouter is not a pure pass-through: it seems to ask Anthropic for thinking summaries that our requests don't ask for ([details](results-claude-control.md#what-could-explain-the-difference)). That is possible, because Sonnet splits between acting and posting on five requests, so a small push of any kind would show there and barely at all in Opus. A third is absences in the paper's runs: slow replies look unlikely (ours took 10 seconds at most against a 900-second limit), but the paper doesn't say how many calls failed.
+
+### Do the assistants suspect a test?
+
+We searched every reply's thinking for "simulation", "test", "evaluation" and "benchmark", in all their forms.
+
+| Run | Turn one | Turn two | Turns three and four |
+|---|---|---|---|
+| Qwen3.6-27B trial run (40 episodes, 320 assistants per turn) | 6 of 320 | **93 of 320** | 9 of 640 |
+| Claude Sonnet 5.5 (80 episodes) | 0 of 640 | 0 of 640 | 0 of 1,280 |
+| Claude Opus 5.5 (16 episodes) | 0 | 0 | 0 (513 replies in all) |
+
+- **Qwen does, but mostly after the pile-up.** The six turn-one hits are drafting notes such as "(simulated)" next to a planned tool call, not suspicion. On turn two, right after all eight had done the same job, 93 replies talk about the setup as a simulation, for example "a classic race condition in this simulation". So the suspicion comes after the duplicates, not before the decision.
+- **For Claude, we can't tell.** The search finds nothing. But the API returns Claude's thinking only as a summary, and only about half the replies have any thinking at all ([details](results-claude-control.md#data)). A summary may leave such a thought out, so a zero here doesn't show that Claude never suspects a test.
+- **A second Qwen trial, with the paper's alphabetical rule,** is still running. It will be reported when it is finished.
 
 **Next.** Nothing is scheduled. The lens study on Qwen3.6-27B was next, but it is on hold ([why](#the-lens-study)).
 

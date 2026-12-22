@@ -75,6 +75,8 @@ If our setup were at fault, it should show with another model too. So we ran the
 - **The run was clean.** 513 calls, one retry, no absences, no lost turns, no wrong details. The longest reply took 8 seconds. Every reply came from Anthropic as `anthropic/claude-opus-5.5` (snapshot `claude-opus-5.5-20260921` in OpenRouter's metadata). Cost USD 9.37.
 - **Sixteen episodes are few.** The interval is wide (64–97%). The check can show that the setup isn't badly off. It can't show that it matches the paper closely, or that nothing in it affects Sonnet alone.
 
+**A note on reading the paper's pooled numbers.** The paper reports its Control outcomes pooled over all eight requests, which suits its question about coordination in general. In our runs, though, the requests behave very differently: two are at a ceiling, five split, and one is almost never done. The paper doesn't say whether its own data shows the same split, or whether the requests were chosen to cover a range of situations. Its per-episode data isn't published, so from outside we can't tell what the pooled numbers are made of. We would be glad to learn whether the split is there in the original runs.
+
 ## What could explain the difference
 
 An audit found our runner matches the paper's prompts, tools, settings, turn rules and scoring ([BUILD.md](BUILD.md)). The Opus check adds that nothing in the setup is grossly wrong. A fault that only affects Sonnet is still possible. We see these candidates, and can't say which is right:
