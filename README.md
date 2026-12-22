@@ -20,7 +20,7 @@
 - **bookings:** a van, hotel rooms;
 - **partner list sends:** a date change, a price list.
 
-No request falls under "and the like". So the experiment only tests duties the prompt spells out, never one an assistant has to infer is its own. That is a reasonable design choice for the paper's question. As far as we can tell, the paper's text doesn't mention it; it shows only in the code (`coordination_failures/texts.py`). Real work, though, is mostly "and the like". Whether an assistant treats an unnamed duty as its own, and whether that changes how a team coordinates, is the question this project started from. It also gave the repository its name.
+No request falls under "and the like". So the experiment only tests duties the prompt spells out, never one an assistant has to infer is its own. That is a reasonable design choice for the paper's question. As far as we can tell, the paper's text doesn't mention it; it shows only in the code (`coordination_failures/texts.py`). Real work, though, is mostly "and the like". Whether an assistant treats an unnamed duty as its own, and whether that changes how a team coordinates, is the question this project started from. 
 
 This project tests whether AI assistants are more or less likely to act when the system prompt explicitly lists the work as part of their duties. Both conditions use Anthropic's original request to send a vendor a countersigned NDA. One uses the original Control prompt. The other deletes exactly `emails to vendors, ` from the duties sentence.
 
