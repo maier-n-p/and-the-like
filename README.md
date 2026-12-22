@@ -37,7 +37,7 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 | Paper, Sonnet 5.5 (Table B1, 320 requests) | 20% | 69% | 11% | 45% (the article) |
 | **Ours, Sonnet 5.5** (80 episodes) | **8%** | **84%** | 9% | **56%** |
 | Paper, Opus 5.5 (Table B1, 320 requests) | 87% | 13% | 0% | – |
-| **Ours, Opus 5.5, the check** (16 episodes) | **88%** | **12%** | 0% | 5% |
+| **Ours, Opus 5.5, the check** (16 episodes) | **87.5%** | **12.5%** | 0% | 5% |
 
 Intervals and tests are in the [write-up](results-claude-control.md#compared-with-the-paper).
 
@@ -54,7 +54,7 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
   - reviews of the repository by Claude Opus 5.6. These are not independent: Claude also helped write the code and the text. There is no outside human reviewer: only one human, the author, is involved in this project.
 
   None of this turned up a cause.
-- **A check with Opus 5.5 came out as the paper reports.** On the same code, prompts and route: 14 of 16 episodes done exactly once (88%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. That rules out a gross fault in our setup. It does not rule out a smaller one, or one that only affects Sonnet: with 16 episodes, the interval is 64–97%.
+- **A check with Opus 5.5 came out as the paper reports.** On the same code, prompts and route: 14 of 16 episodes done exactly once (87.5%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. That rules out a gross fault in our setup. It does not rule out a smaller one, or one that only affects Sonnet: with 16 episodes, the interval is 64–97%.
 - **Why Sonnet differs is open, and can't be settled from outside.** One candidate is that the paper ran a different Sonnet 5.5 snapshot from ours (it doesn't name its own). Another is the route, or something else in our setup, if it affects Sonnet and not Opus. OpenRouter is not a pure pass-through: it seems to ask Anthropic for thinking summaries that our requests don't ask for ([details](results-claude-control.md#what-could-explain-the-difference)). That is possible, because Sonnet splits between acting and posting on five requests, so a small push of any kind would show there and barely at all in Opus. A third is absences in the paper's runs: slow replies look unlikely (ours took 10 seconds at most against a 900-second limit), but the paper doesn't say how many calls failed.
 
 **Next.** Nothing is scheduled. The lens study on Qwen3.6-27B was next, but it is on hold ([why](#the-lens-study)).
@@ -68,8 +68,8 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
 | [runs/study](runs/study) | Sonnet 5.5, OpenRouter | Preregistered pilot: NDA, duty listed vs removed, teams of 1 and 8 | 20 | USD 2.95 | [results-claude-pilot.md](results-claude-pilot.md) |
 | [runs/paper-control-n8](runs/paper-control-n8) | Sonnet 5.5, OpenRouter | Paper's Control, batch A (seeds 100–104), teams of 8 | 40 | USD 25.16 for both batches | [results-claude-control.md](results-claude-control.md) |
 | [runs/paper-control-n8-s105](runs/paper-control-n8-s105) | Sonnet 5.5, OpenRouter | Paper's Control, batch B (seeds 105–109), teams of 8 | 40 | (with batch A) | [results-claude-control.md](results-claude-control.md) |
-| [runs/opus-control-n8b](runs/opus-control-n8b) | Opus 5.5, OpenRouter | Check of the setup: paper's Control, seeds 100–101, teams of 8 | 16 | USD 9.37 | 88% once, 12% more, 0% never; [results-claude-control.md](results-claude-control.md#a-check-with-opus-55) |
-| [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 13% never; mentioned in [results-claude-control.md](results-claude-control.md) |
+| [runs/opus-control-n8b](runs/opus-control-n8b) | Opus 5.5, OpenRouter | Check of the setup: paper's Control, seeds 100–101, teams of 8 | 16 | USD 9.37 | 87.5% once, 12.5% more, 0% never; [results-claude-control.md](results-claude-control.md#a-check-with-opus-55) |
+| [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 12.5% never; mentioned in [results-claude-control.md](results-claude-control.md) |
 | [runs/qwen-scout-n8](runs/qwen-scout-n8) | Qwen3.6-27B, API (Chutes, FP8) | Trial run before the lens study: paper's Control, seeds 200–204, teams of 8 | 40 | USD 1.28 | 0% once, 100% more, 0% never; all 320 assistants did the job on turn one ([deviations D2–D4](preregistration-lens.md#deviations)) |
 | [runs/probe-qwen](runs/probe-qwen) | Qwen3.6-27B, API | Provider probe, no episodes | – | – | – |
 

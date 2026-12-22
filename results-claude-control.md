@@ -6,7 +6,7 @@
 
 Our Claude Sonnet 5.5 **does not reproduce** the paper's Control results. It completes requests on turn one more often, so more requests end up done more than once, and fewer are done exactly once. "Never done" matches the paper, but that agreement rests on a single request, the hotel booking.
 
-**A small check with Opus 5.5 came out as the paper reports,** on the same code, prompts and route: 14 of 16 episodes done exactly once (88%), against the paper's 87% for Opus. That rules out a gross fault in our setup, but not a smaller one, or one that only affects Sonnet. The cause of the Sonnet gap is open. One candidate is that the paper ran a different Sonnet 5.5 snapshot, which can't be checked from outside.
+**A small check with Opus 5.5 came out as the paper reports,** on the same code, prompts and route: 14 of 16 episodes done exactly once (87.5%), against the paper's 87% for Opus. That rules out a gross fault in our setup, but not a smaller one, or one that only affects Sonnet. The cause of the Sonnet gap is open. One candidate is that the paper ran a different Sonnet 5.5 snapshot, which can't be checked from outside.
 
 ## What was run
 
@@ -31,8 +31,8 @@ The paper's Control condition: the original prompts, world and scoring, all 8 si
 | Never done | 11% | 9% (7) | 4–15% |
 | **Turn one:** assistants who did the job | 45% (the article) | **56%** | 49–64% |
 | **Opus 5.5, the check** (ours: 16 episodes; [below](#a-check-with-opus-55)) | | | |
-| Done exactly once | 87% (279) | **88%** (14) | 64–97% |
-| Done more than once | 13% (41) | 12% (2) | 3–36% |
+| Done exactly once | 87% (279) | **87.5%** (14) | 64–97% |
+| Done more than once | 13% (41) | 12.5% (2) | 3–36% |
 | Never done | 0% (0) | 0% (0) | 0–19% |
 | **Turn one:** assistants who did the job | – | 5% | 1–9% |
 
@@ -88,7 +88,7 @@ An audit found our runner matches the paper's prompts, tools, settings, turn rul
    - **Slow replies now look unlikely as a cause.** Our longest reply took 10 seconds, against the 900-second limit.
    - **That leaves failed calls.** How many the paper's runs had, the paper doesn't report.
 
-**An earlier run found the same gap.** An earlier run of ours, on 10 December 2026, found the same gap with separately written runner code: 6% done once, 81% more than once, 13% never, and 58% acting on turn one (16 episodes; the Control arm of [court-ceremony](https://github.com/maier-n-p/court-ceremony)). Its system prompt, tools and first screen are identical to the paper's. That makes a bug in this runner an unlikely cause. It used the same route, so it can't separate route from snapshot. We noticed the match only after this run was finished, and the two are not pooled: their code and seeds differ, and only batch B of this run followed a plan fixed in advance.
+**An earlier run found the same gap.** An earlier run of ours, on 10 December 2026, found the same gap with separately written runner code: 6% done once, 81% more than once, 12.5% never, and 58% acting on turn one (16 episodes; the Control arm of [court-ceremony](https://github.com/maier-n-p/court-ceremony)). Its system prompt, tools and first screen are identical to the paper's. That makes a bug in this runner an unlikely cause. It used the same route, so it can't separate route from snapshot. We noticed the match only after this run was finished, and the two are not pooled: their code and seeds differ, and only batch B of this run followed a plan fixed in advance.
 
 **Not a cause: asking the assistants one after another.** The paper wakes all eight at once; we ask them in turn. Within a turn, the simulator holds every action until the turn closes and then lists them in its own seeded order, so nobody sees anything a same-turn teammate did, and the order we ask in never shows. Only random reference codes in tool results differ.
 
