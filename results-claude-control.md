@@ -64,7 +64,9 @@ Three audits found our runner matches the paper's prompts, tools, settings, turn
    - **Slow replies now look unlikely as a cause.** Our longest reply took 10 seconds, against the 900-second limit.
    - **That leaves failed calls.** How many the paper's runs had, the paper doesn't report.
 
-This run can't separate these causes. "A more eager Sonnet" would fit the pattern, but it is a guess until tested. A small batch through Anthropic's API directly would test the route.
+**Not a cause: asking the assistants one after another.** The paper wakes all eight at once; we ask them in turn. Within a turn, the simulator holds every action until the turn closes and then lists them in its own seeded order, so nobody sees anything a same-turn teammate did, and the order we ask in never shows. Only random reference codes in tool results differ.
+
+This run can't separate the three candidate causes. "A more eager Sonnet" would fit the pattern, but it is a guess until tested. A small batch through Anthropic's API directly would test the route.
 
 ## What this means for the next steps
 

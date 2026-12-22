@@ -92,7 +92,7 @@ How our runs line up with the paper's Control condition. Paper facts come from i
 
 | Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
 |---|---|---|---|
-| Assistants within a turn | Asked in parallel | One after another. Only receipt numbers in replies differ. | One after another |
+| Assistants within a turn | Asked in parallel, all woken at once | One after another. **This changes nothing any assistant reads:** the simulator holds every action until the turn closes, then lists them in its own seeded order, not in the order the assistants were asked (`world.py`, `end_tick` and `line_order`). Only the random reference codes in tool results differ. Not to be confused with the paper's "sequential wake-up" intervention, where each assistant *does* see the earlier ones. | One after another; the same holds |
 | Time limit per turn | 900 s (some runs 1,800 s); a late seat counts as absent | None: every reply is awaited | None |
 | API errors | SDK retries; a failing seat is marked absent | No retries: an error stops the run, and the episode is replayed | Not applicable (local) |
 | A refusing seat | Dropped for the rest of the episode | Kept, its turn treated as words only (no refusals occurred) | Not applicable: local generation has no refusal signal |
