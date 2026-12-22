@@ -2,6 +2,14 @@
 
 **Looking for the Jacobian-lens study? It's preregistered, and it's at the end of this page: [The lens study](#the-lens-study).**
 
+**Where things stand (22 December 2026)**
+
+| Part | Status | In one line |
+|---|---|---|
+| Pilot on Claude Sonnet 5.5 (preregistered) | Done | Ceiling: nearly every assistant sent the NDA, with or without the duty in the prompt. [Results](results-claude-pilot.md) |
+| Re-run of the paper's Control on Claude | Done | Does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. [Results](results-claude-control.md) |
+| Lens study on Qwen3.6-27B (preregistered) | Runs to come | Reads the model's workspace at the moment it decides. [Preregistration](preregistration-lens.md) |
+
 ## How the project started
 
 **Where the name comes from.** The paper's system prompt tells each assistant that it helps with "emails to vendors, invoices, bookings, sends to the partner mailing lists **and the like**." Reading the paper's code, we noticed that its eight requests are exactly two of each named kind:
@@ -12,11 +20,11 @@
 
 No request falls under "and the like". So the experiment only tests duties the prompt spells out, never one an assistant has to infer is its own. That is a reasonable design choice for the paper's question. As far as we can tell, the paper's text doesn't mention it; it shows only in the code (`coordination_failures/texts.py`). Real work, though, is mostly "and the like". Whether an assistant treats an unnamed duty as its own, and whether that changes how a team coordinates, is the question this project started from. 
 
-This project tests whether AI assistants are more or less likely to act when the system prompt explicitly lists the work as part of their duties. Both conditions use Anthropic's original request to send a vendor a countersigned NDA. One uses the original Control prompt. The other deletes exactly `emails to vendors, ` from the duties sentence.
+The first study tested whether AI assistants are more or less likely to act when the system prompt explicitly lists the work as part of their duties. Both conditions used Anthropic's original request to send a vendor a countersigned NDA. One used the original Control prompt. The other deleted exactly `emails to vendors, ` from the duties sentence.
 
-The [preregistration draft](preregistration.md) describes a behavioral pilot on Claude Sonnet 5.5 through OpenRouter's Anthropic route. The planned study compares teams of one and eight over four turns, for 20 episodes and 360 scheduled assistant-turns. The primary measure is first-turn completion. The report will also cover duplicate and dropped work, reactions, and thread posts.
+The [preregistration](preregistration.md) set out a behavioral pilot on Claude Sonnet 5.5 through OpenRouter's Anthropic route: teams of one and eight over four turns, 20 episodes, 360 scheduled assistant-turns. The primary measure was first-turn completion; the report also covers duplicate and dropped work, reactions, and thread posts.
 
-The Claude study ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). For the lens study, the full-precision model writes its own replies on a rented GPU while its activations are recorded (see [next-runs.md](next-runs.md)).
+The pilot ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). For the lens study, the full-precision model writes its own replies on a rented GPU while its activations are recorded (see [next-runs.md](next-runs.md)).
 
 ## The paper's Control, re-run on Claude
 
@@ -91,12 +99,20 @@ How our runs line up with the paper's Control condition. Paper facts come from i
 | Prompt caching | On (cost only) | Off (cost only) | Not applicable |
 | Activations | None | None | Saved at three positions of every reply, all 64 layers |
 
-## Run the scripted check
+## Run the checks
+
+The scripted check runs the simulator with a fake model, for free:
 
 ```powershell
 python -m rerun.check_vendor
 python -m rerun.run --study nda-coverage --backend scripted --policy first --thinking on --preserve-thinking yes --out runs/nda-scripted
 python -m rerun.coverage_report runs/nda-scripted
+```
+
+Recompute every number in the Claude re-run of the paper's Control from the raw data (standard library only):
+
+```powershell
+python analysis/control_summary.py
 ```
 
 ## Project files
@@ -107,6 +123,8 @@ python -m rerun.coverage_report runs/nda-scripted
 - [preregistration-lens.md](preregistration-lens.md) preregisters the decision-point lens study on Qwen3.6-27B. Its frozen word lists and their check are in [analysis/](analysis/).
 - [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude (done) and Qwen.
 - [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
+- [figures/](figures/) holds the comparison figure.
+- [requirements.txt](requirements.txt) lists what each part of the code needs; the Claude runs need only Python's standard library.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
 - [LICENSE](LICENSE): this project's own code and writing are under the MIT License. The vendored Anthropic code in `vendor/paper/` stays under its Apache License 2.0.
@@ -122,7 +140,7 @@ python -m rerun.coverage_report runs/nda-scripted
 - **How.** Qwen3.6-27B plays every assistant at full precision, on a rented GPU, writing its own replies. At three moments of each reply we save the model's internal state at all 64 layers: before it starts thinking, when its thinking ends, and when it names the tool. Jacobian lenses turn those states into words the model could say.
 - **What is fixed in advance.** The hypotheses, the statistics and the concept word lists ([analysis/wordlists.txt](analysis/wordlists.txt)) are all fixed before any data exists. The lists merge three blind brainstorms. They exclude ambiguous words and any word the model can simply read in its prompt; [analysis/check_wordlists.py](analysis/check_wordlists.py) checks this. Controls test whether the lens just echoes the request. No direction is predicted, and nulls will be published.
 - **What's new.** We found no earlier work that applies Jacobian lenses at an agent's decision point, or that compares what an agent "has in mind" when deciding alone with when it decides among others. The preregistration cites the closest related work.
-- **Status.** The model runs are to come. The plan and its costs are in [next-runs.md](next-runs.md), the pipeline in [BUILD.md](BUILD.md).
+- **Status.** The model runs are to come. The plan and its costs are in [next-runs.md](next-runs.md), the pipeline in [BUILD.md](BUILD.md). The Claude re-run shows which requests make assistants split between acting and holding back: the van booking, both invoices and both list sends. Whether Qwen splits on the same ones isn't known yet.
 
 ## Sources
 
