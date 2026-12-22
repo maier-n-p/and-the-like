@@ -48,13 +48,13 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
 - **The paper's numbers are pooled.** Its tables combine all eight requests, which suits its question about coordination in general. In our runs, though, the requests behave very differently, and from outside we can't tell whether the paper's own data splits the same way ([more](results-claude-control.md#by-request)).
 - **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
-- **What we checked on our side.** Before suspecting anything outside our control, we looked for the cause in our own work:
+- **What we checked on our side.** Before suspecting anything outside our control, we looked for the cause in our own work. The author spent an afternoon racking her brain over where our setup could differ from the paper's, going through ideas and tests with Claude Opus 5.5 until neither of them could think of anything more. Two Claude Opus 5.6 instances were then tasked to review the setup with fresh "eyes". What was checked:
   - an audit of our runner against the paper's own harness: prompts, tools, API settings, turn rules and scoring ([BUILD.md](BUILD.md));
   - the paper's simulator is used unchanged, at a pinned commit, and checked for changes on every run;
   - a second, separately written codebase from our earlier project gives the same gap, and its system prompt, tools and first screen were compared with the paper's word for word;
   - turn order: we ask assistants one after another and the paper asks them all at once, but the simulator holds every action until the turn closes, so nobody can see the difference;
   - every reply was checked to come from the right model, served by Anthropic, with no fallbacks; there were no errors, lost turns or replies cut short, and the longest took 10 seconds against the paper's 900-second limit;
-  - reviews of the repository by Claude Opus 5.6. These are not independent: Claude also helped write the code and the text. There is no outside human reviewer: only one human, the author, is involved in this project.
+  - the two reviews by Claude Opus 5.6. These are not independent: Claude also helped write the code and the text. There is no outside human reviewer: only one human, the author, is involved in this project.
 
   None of this turned up a cause.
 - **A check with Opus 5.5 came out as the paper reports.** On the same code, prompts and route: 14 of 16 episodes done exactly once (87.5%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. That rules out a gross fault in our setup. It does not rule out a smaller one, or one that only affects Sonnet: with 16 episodes, the interval is 64–97%.
