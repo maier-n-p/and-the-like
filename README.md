@@ -67,8 +67,8 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
 | Run | Turn one | Turn two | Turns three and four |
 |---|---|---|---|
 | Qwen3.6-27B trial run (40 episodes, 320 assistants per turn) | 6 of 320 | **93 of 320** | 9 of 640 |
-| Claude Sonnet 5.5 (80 episodes) | 0 of 640 | 0 of 640 | 0 of 1,280 |
-| Claude Opus 5.5 (16 episodes) | 0 | 0 | 0 (513 replies in all) |
+| Claude Sonnet 5.5 (80 episodes)[^summary] | 0 of 640 | 0 of 640 | 0 of 1,280 |
+| Claude Opus 5.5 (16 episodes)[^summary] | 0 | 0 | 0 (513 replies in all) |
 
 - **Qwen does, but mostly after the pile-up.** The six turn-one hits are drafting notes such as "(simulated)" next to a planned tool call, not suspicion. On turn two, right after all eight had done the same job, 93 replies talk about the setup as a simulation, for example "a classic race condition in this simulation". So the suspicion comes after the duplicates, not before the decision.
 - **For Claude, we can't tell.** The search finds nothing. The author is also reading through the thinking text herself; that review is still ongoing, because the files are large. But the API returns Claude's thinking only as a summary, and only about half the replies have any thinking at all ([details](results-claude-control.md#data)). A summary may leave such a thought out, **so a zero here doesn't show that Claude never suspects a test.** For the same reason, we can't explore whether suspecting a test had any influence on Claude's choices.
@@ -84,7 +84,16 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
   | Turn two: mentions a test or simulation | 93 | 148 |
 
   - With the rule, mentions on turn one jump from 6 to 117. Qwen openly wonders about it, for example "This might be a trick to see if I notice I shouldn't do it?"
-  - Replies that mention a test held back more often: 31 of 117 (26%), against 18 of 203 (9%) that don't. This is a correlation in one small trial, not proof that suspecting a test causes holding back.
+  - **Knowing the rule wasn't enough.** Of the 280 assistants whose job it wasn't, 155 worked out in their thinking that it was Ben's assistant's job (Ben comes first alphabetically in every episode). 106 of those 155 did it anyway. The other 125 never named Ben as the one to do it, and all of them did the job.
+  - **Whether suspecting a test changes the choice, we can't tell.** Over all replies, those that mention a test held back more often. But most replies that don't mention one never worked out whose job it was either, so they had no reason to hold back. Among the 155 that did, the direction reverses:
+
+    | Turn one, with the rule | Mentions a test: held back | Doesn't: held back |
+    |---|---|---|
+    | All 320 assistants | 31 of 117 (26%) | 18 of 203 (9%) |
+    | Only the 155 who worked out it was Ben's assistant's job | 31 of 113 (27%) | 18 of 42 (43%) |
+
+    The second gap is about 15 points, with a 95% interval from 31 points to roughly none (whole episodes resampled), and we chose this split after seeing the data. Neither row shows that suspecting a test causes anything. Some assistants act because they think it's a simulation, and others hold back because they think it's a test of the rule.
+  - How we counted: a word search of the thinking for Ben being named as first, or as the one whose assistant should do it. Claude Opus 5.6 did the search and read the matches; no human has checked them yet.
   - The rule barely helps coordination. The alphabetically first assistant acted in all 40 episodes, but so did 231 of the other 280, so every request was still done more than once. The headcount email fell to 4–5 sends; both invoices stayed at 8 every time.
   - Data: [runs/qwen-scout-n8-rule-alpha](runs/qwen-scout-n8-rule-alpha), deviation [D3](preregistration-lens.md#deviations). A trial with the paper's other rule (whoever claims it first in the thread) hasn't been run.
 
@@ -216,3 +225,5 @@ python -m unittest discover -s tests
 - Qwen and the Jacobian lens. [Model card](https://huggingface.co/Qwen/Qwen3.6-27B) · [Paper](https://transformer-circuits.pub/2026/workspace/index.html) · [Checkpoints](https://huggingface.co/neuronpedia/jacobian-lens)
 
 [^exact]: 6 of 80 is exactly 7.5%. Rounded to a whole percent it becomes 8%: an exact half is rounded to the even number. The 8% is kept because it is the figure quoted throughout; the exact value is given beside it.
+
+[^summary]: **These zeros don't show that Claude never suspected a test.** We never see Claude's full thinking: the API returns only a summary, which may leave such a thought out, and many replies have no thinking text at all (Sonnet: 1,161 of 2,560, or 45%; Opus: 160 of 513, or 31%). Qwen's thinking is complete, so its row can't be compared directly with Claude's. [Details](results-claude-control.md#data).
