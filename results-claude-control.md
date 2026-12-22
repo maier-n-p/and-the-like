@@ -1,10 +1,12 @@
-# Reproducing the paper's Control with Claude Sonnet 5.5
+# Reproducing the paper's Control with Claude Sonnet 5.5, checked with Opus 5.5
 
-**Status:** exploratory, not preregistered. Run on 21–22 December 2026; written up on 22 December 2026. The plan, the batch sizes and the stopping rule were fixed beforehand in [next-runs.md](next-runs.md). Every number below can be recomputed from the raw data with `python analysis/control_summary.py`.
+**Status:** exploratory, not preregistered. Run on 21–22 December 2026; written up on 22 December 2026. The plan, the batch sizes and the stopping rule were fixed beforehand in [next-runs.md](next-runs.md). The Opus check followed on 22 December 2026, also exploratory; its expected count and the thresholds for reading it were set before it ran. Every number below can be recomputed from the raw data with `python analysis/control_summary.py`.
 
 ## In short
 
-Our Claude Sonnet 5.5 **does not reproduce** the paper's Control results. It completes requests on turn one more often, so more requests end up done more than once, and fewer are done exactly once. "Never done" matches the paper, but that agreement rests on a single request, the hotel booking. Possible causes are the model snapshot, the route (OpenRouter rather than Anthropic's API directly), and differences in how absent assistants were handled. This run can't tell them apart.
+Our Claude Sonnet 5.5 **does not reproduce** the paper's Control results. It completes requests on turn one more often, so more requests end up done more than once, and fewer are done exactly once. "Never done" matches the paper, but that agreement rests on a single request, the hotel booking.
+
+**Opus 5.5 does reproduce the paper**, on the same code, prompts and route: 14 of 16 episodes done exactly once (88%), against the paper's 87% for Opus. So the setup works, and the gap is specific to Sonnet. The most likely cause is that the paper's Sonnet 5.5 was not the snapshot we got. That can't be checked from outside.
 
 ## What was run
 
@@ -21,14 +23,20 @@ The paper's Control condition: the original prompts, world and scoring, all 8 si
 
 ![Outcome of single requests to teams of eight by the fourth turn: the paper's Control rows, this reproduction and the earlier NDA pilot](figures/paper-comparison.svg)
 
-| Outcome by the fourth turn | Paper (Table B1, 320 requests) | Ours (80 episodes) | Our 95% interval |
+| Outcome by the fourth turn | Paper (Table B1, 320 requests) | Ours | Our 95% interval |
 |---|---|---|---|
+| **Sonnet 5.5** (ours: 80 episodes) | | | |
 | Done exactly once | 20% | **8%** (6) | 2–14% |
 | Done more than once | 69% | **84%** (67) | 75–91% |
 | Never done | 11% | 9% (7) | 4–15% |
 | **Turn one:** assistants who did the job | 45% (the article) | **56%** | 49–64% |
+| **Opus 5.5, the check** (ours: 16 episodes; [below](#a-check-with-opus-55)) | | | |
+| Done exactly once | 87% (279) | **88%** (14) | 64–97% |
+| Done more than once | 13% (41) | 12% (2) | 3–36% |
+| Never done | 0% (0) | 0% (0) | 0–19% |
+| **Turn one:** assistants who did the job | – | 5% | 1–9% |
 
-The intervals come from a bootstrap that resamples whole episodes, keeping the eight assistants of an episode together.
+The Sonnet intervals come from a bootstrap that resamples whole episodes, keeping the eight assistants of an episode together. For Opus's outcomes, with only 16 episodes, they are Wilson intervals on the counts; its turn-one interval is the bootstrap.
 
 - **The paper's "done once", "more than once" and turn-one rates all fall outside our intervals.** Comparing the counts directly, which allows for sampling error on both sides: 63 of 320 done once in the paper against 6 of 80 here gives p = 0.008 (Fisher's exact test, two-sided). "More than once" (221 of 320 against 67 of 80) gives the same, p = 0.008. These two are not separate evidence: with "never" about the same, fewer "once" means more "more than once". For "never done", no difference was detected (p = 0.69), which doesn't show that the rates are the same. An earlier version of this page treated the paper's rates as exact, which gave p ≈ 0.002 and overstated the evidence. The turn-one comparison can't be tested this way, because the paper gives only the rate (45%), not the counts.
 - **The two batches agree with each other.** Batch A had 4 once, 32 more than once and 4 never, with 55% on turn one. Batch B had 2, 35 and 3, with 58%. So the gap isn't one unlucky batch.
@@ -54,14 +62,27 @@ Each request had 10 episodes. On turn one that is 80 assistants per request. "Wa
 - **Five requests split on turn one:** the van, the two invoices and the two list sends. There, both acting and holding back are common. Holding back almost always means posting in the thread rather than waiting silently.
 - **The job is done on turn one or not at all, almost.** Across all requests, 361 assistants did the job on turn one, and only 5 more did on turn three. After turn one, assistants mostly post, then reply in words or do nothing.
 
+## A check with Opus 5.5
+
+If our setup were at fault, it should show with another model too. So we ran the paper's other main model, Opus 5.5, on the same code, prompts and route: all 8 requests, teams of eight, seeds 100–101, 16 episodes ([runs/opus-control-n8b](runs/opus-control-n8b)). The paper's Opus left far fewer requests duplicated than its Sonnet, so it gives a clear, different target. Haiku would not have helped: in the paper it duplicated every request, so it can't show a lean towards more duplicates.
+
+**Set before the run:** if our setup behaves like the paper's, 16 episodes give about 14 "done once". 12 or more would be fine, 11 unclear, 10 or fewer a sign of trouble, and any "never" a warning of its own, since the paper's Opus had none.
+
+**Result** (in the table [above](#compared-with-the-paper)): 14 of 16 done exactly once, 2 more than once, none never. That is the count expected, and no difference from the paper's Opus was detected (Fisher's exact test, p = 1.0).
+
+- **Every request was done exactly once at least once,** the hotel included. The two duplicates were the van booking and the headcount email.
+- **Opus coordinates the way the paper describes.** On turn one, 122 of 128 assistants posted a claim in the thread ("I'll email the final numbers … Other assistants, no need to send it too") and only 6 acted. On turn two all 128 posted. From turn three, the claimant did the job and the others did nothing.
+- **The run was clean.** 513 calls, one retry, no absences, no lost turns, no wrong details. The longest reply took 8 seconds. Every reply came from Anthropic as `anthropic/claude-opus-5.5` (snapshot `claude-opus-5.5-20260921` in OpenRouter's metadata). Cost USD 9.37.
+- **Sixteen episodes are few.** The interval is wide (64–97%). The check can show that the setup isn't badly off; it can't show that it matches the paper to the last few points.
+
 ## What could explain the difference
 
-Three audits found our runner matches the paper's prompts, tools, settings, turn rules and scoring ([BUILD.md](BUILD.md)). That doesn't mean the *run conditions* match. Three candidate causes remain:
+Three audits found our runner matches the paper's prompts, tools, settings, turn rules and scoring ([BUILD.md](BUILD.md)). The Opus check adds that the setup as a whole works: the same code, prompts and route reproduce the paper's Opus. So whatever causes the gap is specific to Sonnet. Three candidates remain, the first now the most likely:
 
-1. **The model snapshot.** We ran `claude-sonnet-5.5-20260928`. The paper doesn't name its snapshot.
-   - **An inference from dates, which makes this a weaker candidate.** The research article was published on 9 December 2026, and our snapshot is dated 28 September 2026. So the paper's runs most likely happened after this snapshot existed, and may well have used the same one.
-   - A different snapshot would fit only if the paper ran an earlier or internal version of Sonnet 5.5. Neither the article nor the appendix says which version it ran.
-2. **The route.** We went through OpenRouter with Anthropic as the provider; the paper presumably called Anthropic's API directly.
+1. **The Sonnet snapshot.** We ran `claude-sonnet-5.5-20260928`. The paper doesn't name its snapshot.
+   - **An earlier version of this page called this a weaker candidate,** because the article was published on 9 December 2026, ten weeks after our snapshot's date. That inference was too strong. The paper reports five experiments on three models, and work of that size often starts months before publication. A lab can also test its own models before release. So the paper's runs could well have used an earlier or internal Sonnet 5.5. Neither the article nor the appendix says which version it ran.
+   - **Why Sonnet would show such a difference and Opus not.** Opus is far from a tipping point: on turn one it almost always posts a claim and waits. Sonnet sits right on one: on five requests it splits between acting and posting. A small change in the model, or in how it is served, would tip many Sonnet assistants one way and barely move Opus. This fits the pattern; it is not shown to be the cause.
+2. **The route.** We went through OpenRouter with Anthropic as the provider; the paper presumably called Anthropic's API directly. The Opus check makes this unlikely, because the same route reproduces the paper for Opus. It could matter only if it affected Sonnet and not Opus.
 3. **Absence handling, the least likely.** The paper counted an assistant as absent if it was slower than 900 seconds per look-in, or if its call failed. Ours always got to answer. Absences in the paper would lower its turn-one rate and its duplicates, which is the direction of the gap.
    - **Slow replies now look unlikely as a cause.** Our longest reply took 10 seconds, against the 900-second limit.
    - **That leaves failed calls.** How many the paper's runs had, the paper doesn't report.
@@ -70,14 +91,16 @@ Three audits found our runner matches the paper's prompts, tools, settings, turn
 
 **Not a cause: asking the assistants one after another.** The paper wakes all eight at once; we ask them in turn. Within a turn, the simulator holds every action until the turn closes and then lists them in its own seeded order, so nobody sees anything a same-turn teammate did, and the order we ask in never shows. Only random reference codes in tool results differ.
 
-This run can't separate the three candidate causes. "A more eager Sonnet" would fit the pattern, but it is a guess until tested. A small batch through Anthropic's API directly would test the route.
+From outside, the candidates can't be separated further. Only the paper's authors know which Sonnet 5.5 they ran and how many of their calls failed. A small batch through Anthropic's API directly would test the route once more; we had no access to it.
 
 ## What this means for the next steps
 
 - **For the "and the like" question.** A test of whether listing a duty matters needs a request that isn't at ceiling. The NDA, which the pilot used, is the worst possible choice. The invoices and list sends, where assistants split, are candidates. The hotel is a candidate in the other direction, since almost nobody acts.
-- **For the lens study.** Its hypotheses H1 and H2 use requests with at least 10 assistants acting and 10 holding back on turn one ([preregistration-lens.md](preregistration-lens.md)). For Claude, five requests would qualify: the van, both invoices and both list sends. The hotel wouldn't, with only 3 acting. The lens study runs Qwen3.6-27B, though, which may split on different requests. That is not yet known.
+- **For the lens study.** Its hypotheses H1 and H2 use requests with at least 10 assistants acting and 10 holding back on turn one ([preregistration-lens.md](preregistration-lens.md)). For Claude, five requests would qualify: the van, both invoices and both list sends. The hotel wouldn't, with only 3 acting. The lens study runs Qwen3.6-27B, though. A behaviour scout through the API (deviation D2 in the preregistration) found that Qwen acted on turn one in all 320 seats, so it splits on no request. How the lens study goes on is not yet decided.
 
 ## Data
 
 - **Each episode folder** holds the requests and replies exactly as sent and received (`api.jsonl`), the conversations, the world log and the scored summary.
 - **Recompute everything** with [analysis/control_summary.py](analysis/control_summary.py). It needs only the Python standard library.
+- **The Opus check:** `python analysis/control_summary.py runs/opus-control-n8b`. That script's comparison column is the paper's Sonnet row, so compare with the paper's Opus row with `python analysis/compare_counts.py --labels once more never --paper 279 41 0 --ours 14 2 0`.
+- **A failed first Opus attempt** is kept in [runs/opus-control-n8](runs/opus-control-n8): one call, which succeeded, after which our runner crashed on a bug in checking the returned model. The bug was fixed and the run started again in a new folder. That attempt is not part of the results.

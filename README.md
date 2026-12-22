@@ -7,7 +7,7 @@
 | Part | Status | In one line |
 |---|---|---|
 | Pilot on Claude Sonnet 5.5 (preregistered) | Done | Ceiling: nearly every assistant sent the NDA, with or without the duty in the prompt. [Results](results-claude-pilot.md) |
-| Re-run of the paper's Control on Claude | Done | Does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. [Results](results-claude-control.md) |
+| Re-run of the paper's Control on Claude | Done | Sonnet 5.5 does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. Opus 5.5, as a check on the same setup, does. [Results](results-claude-control.md) |
 | Lens study on Qwen3.6-27B (preregistered) | Runs to come | Reads the model's workspace at the moment it decides. [Preregistration](preregistration-lens.md) |
 
 ## How the project started
@@ -28,7 +28,7 @@ The pilot ran on 21 December 2026: all 20 episodes completed without errors, and
 
 ## The paper's Control, re-run on Claude
 
-The pilot's NDA request turned out to be at ceiling, so we stepped back and re-ran the paper's own Control condition: all eight requests, teams of eight, 10 episodes each, on Claude Sonnet 5.5 (21–22 December 2026, USD 25.16). Full write-up: [results-claude-control.md](results-claude-control.md).
+The pilot's NDA request turned out to be at ceiling, so we stepped back and re-ran the paper's own Control condition: all eight requests, teams of eight, 10 episodes each, on Claude Sonnet 5.5 (21–22 December 2026, USD 25.16). Then, as a check on the whole setup, Opus 5.5 ran 16 episodes the same way (22 December 2026, USD 9.37). Full write-up: [results-claude-control.md](results-claude-control.md).
 
 ![Outcome of single requests to teams of eight by the fourth turn: the paper's Control rows, this reproduction and the earlier NDA pilot](figures/paper-comparison.svg)
 
@@ -36,7 +36,8 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 - **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
 - **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
-- **Why the numbers differ is open.** Candidates are the model snapshot (the paper doesn't name its own) and the route (OpenRouter rather than Anthropic's API directly). Absence handling is a less likely third: the paper counted slow or failed assistants as absent. Slow replies seem ruled out, since ours took 10 seconds at most against a 900-second limit, but the paper doesn't say how many calls failed. This run can't separate the causes.
+- **Opus 5.5 reproduces the paper on the same setup.** As a check, we ran Opus on the same code, prompts and route: 14 of 16 episodes done exactly once (88%), 2 more than once, none never. The paper's Opus: 87%, 13%, 0%. So the setup works, and the gap is specific to Sonnet.
+- **Why Sonnet differs is open, and can't be settled from outside.** The most likely cause is that the paper ran a different Sonnet 5.5 snapshot from ours (it doesn't name its own). Sonnet sits on a tipping point, splitting between acting and posting on five requests, so a small difference in the model would show there and barely at all in Opus. The route is now unlikely, since it works for Opus. Absences in the paper's runs remain a less likely third: slow replies seem ruled out (ours took 10 seconds at most against a 900-second limit), but the paper doesn't say how many calls failed.
 
 **Next.** Qwen3.6-27B runs the same Control on a rented GPU, writing its own replies while its activations are recorded, for the preregistered lens study ([preregistration-lens.md](preregistration-lens.md); the lens study is described [at the end of this page](#the-lens-study)). The plan, costs and commands are in [next-runs.md](next-runs.md).
 
@@ -49,6 +50,7 @@ The pilot's NDA request turned out to be at ceiling, so we stepped back and re-r
 | [runs/study](runs/study) | Sonnet 5.5, OpenRouter | Preregistered pilot: NDA, duty listed vs removed, teams of 1 and 8 | 20 | USD 2.95 | [results-claude-pilot.md](results-claude-pilot.md) |
 | [runs/paper-control-n8](runs/paper-control-n8) | Sonnet 5.5, OpenRouter | Paper's Control, batch A (seeds 100–104), teams of 8 | 40 | USD 25.16 for both batches | [results-claude-control.md](results-claude-control.md) |
 | [runs/paper-control-n8-s105](runs/paper-control-n8-s105) | Sonnet 5.5, OpenRouter | Paper's Control, batch B (seeds 105–109), teams of 8 | 40 | (with batch A) | [results-claude-control.md](results-claude-control.md) |
+| [runs/opus-control-n8b](runs/opus-control-n8b) | Opus 5.5, OpenRouter | Check of the setup: paper's Control, seeds 100–101, teams of 8 | 16 | USD 9.37 | 88% once, 12% more, 0% never; [results-claude-control.md](results-claude-control.md#a-check-with-opus-55) |
 | [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 13% never; mentioned in [results-claude-control.md](results-claude-control.md) |
 | [runs/probe-qwen](runs/probe-qwen) | Qwen3.6-27B, API | Provider probe, no episodes | – | – | – |
 
@@ -73,16 +75,16 @@ How our runs line up with the paper's Control condition. Paper facts come from i
 |---|---|---|---|
 | Requests | All 8 single requests (plus an eight-in-a-row arm, Table B2) | Pilot: the NDA request only. Reproduction: all 8 single requests | All 8 single requests |
 | Team sizes | 1, 2, 4 and 8 (the article). Table B1 reports teams of eight; the article gives first-turn rates for one (97% did the job) and eight (45%) | Pilot: 1 and 8. Reproduction: 8 | 1 and 8 |
-| Runs per request | 40 per model (320 requests per model; read as 8 runs of 40 episodes, inferred) | Pilot: 5 pairs. Reproduction: 10 (two batches of 5) | 10 |
-| Seeds | Default base 100; whether repeat runs reused seeds isn't stated | Pilot 100–104; reproduction 100–109 | 100–109 |
-| Models | Haiku, Sonnet and Opus 5.5 | Sonnet 5.5 | Qwen3.6-27B |
+| Runs per request | 40 per model (320 requests per model; read as 8 runs of 40 episodes, inferred) | Pilot: 5 pairs. Reproduction: 10 (two batches of 5). Opus check: 2 | 10 |
+| Seeds | Default base 100; whether repeat runs reused seeds isn't stated | Pilot 100–104; reproduction 100–109; Opus check 100–101 | 100–109 |
+| Models | Haiku, Sonnet and Opus 5.5 | Sonnet 5.5; Opus 5.5 as a check | Qwen3.6-27B |
 
 **How the model was called**
 
 | Setting | Paper (Control) | Our Claude runs | Our Qwen lens study |
 |---|---|---|---|
 | Route | Anthropic API, through the public SDK | OpenRouter's Anthropic Messages endpoint, provider Anthropic only, no fallbacks | Full-precision weights on a rented GPU, run locally |
-| Model snapshot | Not stated | `claude-sonnet-5.5-20260928` (returned on every reply) | Revision `1cda14dd` (pinned) |
+| Model snapshot | Not stated | `claude-sonnet-5.5-20260928` (returned on every reply); Opus `claude-opus-5.5-20260921` | Revision `1cda14dd` (pinned) |
 | Thinking | Adaptive, default effort | **Same** | Always on: Qwen has no adaptive mode. A known departure. |
 | Earlier thinking kept across turns | Yes | **Same** | **Same** (`preserve_thinking`) |
 | Max output tokens | 16,000 | **Same** | **Same** |

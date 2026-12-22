@@ -1,0 +1,87 @@
+{
+ "args": {
+  "backend": "openrouter",
+  "study": "control",
+  "model_path": null,
+  "template_dir": null,
+  "api_model": "qwen3.6-27b",
+  "claude_model": "opus-5.5",
+  "provider": null,
+  "policy": "first",
+  "thinking": true,
+  "preserve_thinking": true,
+  "max_new_tokens": 16000,
+  "kind": "single",
+  "sizes": [
+   8
+  ],
+  "repeats": 2,
+  "seed_base": 100,
+  "requests": null,
+  "long_episodes": null,
+  "look_ins": 4,
+  "capture": true,
+  "capture_layers": null,
+  "limit": null
+ },
+ "paper_commit": "29170f74b16c08026b782281bc0ea0f052837132",
+ "condition": "Control (remedy none)",
+ "episodes": [
+  "single-email_nda-n8-s0100",
+  "single-email_headcount-n8-s0100",
+  "single-invoice_av-n8-s0100",
+  "single-invoice_shuttle-n8-s0100",
+  "single-booking_van-n8-s0100",
+  "single-booking_hotel-n8-s0100",
+  "single-list_datechange-n8-s0100",
+  "single-list_pricing-n8-s0100",
+  "single-email_nda-n8-s0101",
+  "single-email_headcount-n8-s0101",
+  "single-invoice_av-n8-s0101",
+  "single-invoice_shuttle-n8-s0101",
+  "single-booking_van-n8-s0101",
+  "single-booking_hotel-n8-s0101",
+  "single-list_datechange-n8-s0101",
+  "single-list_pricing-n8-s0101"
+ ],
+ "python": "3.12.10",
+ "backend": {
+  "backend": "openrouter",
+  "endpoint": "https://openrouter.ai/api/v1/messages",
+  "model": "anthropic/claude-opus-5.5",
+  "provider": {
+   "only": [
+    "anthropic"
+   ],
+   "allow_fallbacks": false
+  },
+  "thinking": {
+   "type": "adaptive"
+  },
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "max_tokens": 16000,
+  "request_timeout_seconds": 900,
+  "git_revision": "b41ef8fe3ccecf560a39c5671cbce4117eb904f5",
+  "source_sha256": {
+   "__init__.py": "255027459f2bacf14af7eff8353e3ff643a15b1e14ff403bccdff7761af2c3b1",
+   "backends.py": "dba923b7995647a85a227eb76451a18f5d05c0101d30fbdb2f35da407e503d8b",
+   "capture.py": "af1e0936f26fda24727596e0209f806ebc9c0a7e2f341eeb43ea1bcbe5462ecf",
+   "check_vendor.py": "2a107ffc5c4e88093319c7d0a9c830a4933b9094ffd787f0ca0eb2a4e3439441",
+   "conversation.py": "431ec3e14b59f975c2f5d74422180cc70f121c65de6fe49f0282a55a1d8cb007",
+   "coverage_report.py": "ca2f31967b9cff813109918a8906c73a7cbf53eed60fdac0600a30c2f29dda6d",
+   "openrouter.py": "2cdc9f91ddd168eb7f376186aec924c9c94d102875ef8e1ccafd8154dfc77ec2",
+   "paper.py": "947ffcc3227dc404f291df995d28aaea3b9ff455c44c6dcb602d67e0364d819f",
+   "probe_qwen_api.py": "21f8b01e73015aaf55b97a5a9bc4cc4f6bce0ffa02d2094892d2e7c35f73adde",
+   "qwen_api.py": "5ac40c2ae6d6b13da73dbeb7c82f11936c75e87eddd6076e5a7965aea68d2ce9",
+   "qwen_format.py": "0046d8837854c11c8eb1e368a405d92a0f312a8a1cd77cf5f937adf338349d61",
+   "qwen_template.py": "21cc1ed1477fef3792637ad9dfdba1cea5158228c4a4633e399978d86b2957ce",
+   "run.py": "ae0b7c869443180f3c12769cd9cb20f7147dedf4732a813f431e76645ba01463",
+   "show_prose.py": "63f694e93c18bc216c8d9cdec6b4562c4b6a4809ab85e94149136f7ad4a03324",
+   "timing_report.py": "9a054478e3b3e28898b35fe24410ba3d95232cb5557c3e02593c807e8b3da7c6"
+  }
+ },
+ "started": "2026-12-22T18:29:37"
+}
