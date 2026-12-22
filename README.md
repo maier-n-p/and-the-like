@@ -117,6 +117,13 @@ Recompute every number in the Claude re-run of the paper's Control from the raw 
 python analysis/control_summary.py
 ```
 
+Compare any counts with a paper's, outcome by outcome: rates with 95% intervals, and Fisher's exact test of counts against counts (standard library only; tested against published values in [tests/](tests/)):
+
+```powershell
+python analysis/compare_counts.py --labels once more never --paper 63 221 36 --ours 6 67 7
+python -m unittest discover -s tests
+```
+
 ## Project files
 
 - [preregistration.md](preregistration.md) describes the Claude behavioral study and its analysis.
@@ -126,6 +133,7 @@ python analysis/control_summary.py
 - [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude (done) and Qwen.
 - [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
 - [figures/](figures/) holds the comparison figure.
+- [analysis/compare_counts.py](analysis/compare_counts.py) compares our counts with a paper's; [tests/](tests/) checks it against textbook values.
 - [requirements.txt](requirements.txt) lists what each part of the code needs; the Claude runs need only Python's standard library.
 - [rerun/](rerun/) contains the simulator runner, local Qwen adapter, activation capture, and basic behavior report.
 - [vendor/](vendor/) contains the pinned Anthropic source and its license.
