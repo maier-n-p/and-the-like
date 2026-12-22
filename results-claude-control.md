@@ -60,9 +60,9 @@ Three audits found our runner matches the paper's prompts, tools, settings, turn
 
 1. **The model snapshot.** We ran `claude-sonnet-5.5-20260928`. The paper doesn't name its snapshot.
 2. **The route.** We went through OpenRouter with Anthropic as the provider; the paper presumably called Anthropic's API directly.
-3. **Absence handling.** The paper gave each assistant 900 seconds per look-in and counted a slow or failed assistant as absent. Ours always got to answer. Absences in the paper would lower its turn-one rate and its duplicates, which is the direction of the gap.
-   - On our side, this wouldn't have mattered: our longest reply took 10 seconds, so under the paper's rule none of ours would have been absent.
-   - How many absences the paper's runs had, the paper doesn't report.
+3. **Absence handling, the least likely.** The paper counted an assistant as absent if it was slower than 900 seconds per look-in, or if its call failed. Ours always got to answer. Absences in the paper would lower its turn-one rate and its duplicates, which is the direction of the gap.
+   - **Slow replies now look unlikely as a cause.** Our longest reply took 10 seconds, against the 900-second limit.
+   - **That leaves failed calls.** How many the paper's runs had, the paper doesn't report.
 
 This run can't separate these causes. "A more eager Sonnet" would fit the pattern, but it is a guess until tested. A small batch through Anthropic's API directly would test the route.
 

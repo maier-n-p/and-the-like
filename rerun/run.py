@@ -306,8 +306,19 @@ def main(argv: list[str] | None = None) -> None:
     if previous is None:
         manifest.update(backend=backend.facts, started=time.strftime("%Y-%m-%dT%H:%M:%S"))
         write_json_atomic(manifest_path, manifest)
-    elif previous.get("backend") != backend.facts:
-        raise SystemExit("The backend differs from the original run. Use a new --out.")
+    else:
+        # The git commit may move on between a crash and a restart (a README fix, say). What matters
+        # is the code itself, which source_sha256 pins, so the commit is left out of the comparison
+        # and each restart's commit is logged instead.
+        def without_commit(facts: dict) -> dict:
+            return {k: v for k, v in (facts or {}).items() if k != "git_revision"}
+
+        if without_commit(previous.get("backend")) != without_commit(backend.facts):
+            raise SystemExit("The backend or the code differs from the original run. Use a new --out.")
+        previous.setdefault("restarts", []).append(
+            {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "git_revision": backend.facts.get("git_revision")}
+        )
+        write_json_atomic(manifest_path, previous)
     for i, e in enumerate(episodes, 1):
         d = out / e["name"]
         if (d / "summary.json").exists():
