@@ -224,6 +224,10 @@ python -m unittest discover -s tests
 - Claude Sonnet 5.5 and OpenRouter's API. [Model listing](https://openrouter.ai/anthropic/claude-sonnet-5.5) · [Anthropic Messages endpoint](https://openrouter.ai/docs/api/api-reference/anthropic-messages/create-messages)
 - Qwen and the Jacobian lens. [Model card](https://huggingface.co/Qwen/Qwen3.6-27B) · [Paper](https://transformer-circuits.pub/2026/workspace/index.html) · [Checkpoints](https://huggingface.co/neuronpedia/jacobian-lens)
 
+---
+
+*Thanks to the paper's authors for releasing the code, and to anyone who had the endurance to read to this point. If you know why our Sonnet behaves differently, please open an issue. And send compute.*
+
 [^exact]: 6 of 80 is exactly 7.5%. Rounded to a whole percent it becomes 8%: an exact half is rounded to the even number. The 8% is kept because it is the figure quoted throughout; the exact value is given beside it.
 
 [^summary]: **These zeros don't show that Claude never suspected a test.** We never see Claude's full thinking: the API returns only a summary, which may leave such a thought out, and many replies have no thinking text at all (Sonnet: 1,161 of 2,560, or 45%; Opus: 160 of 513, or 31%). Qwen's thinking is complete, so its row can't be compared directly with Claude's. [Details](results-claude-control.md#data).
