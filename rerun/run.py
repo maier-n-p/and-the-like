@@ -54,6 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help="qwen-api: which model OpenRouter serves")
     ap.add_argument("--claude-model", choices=["sonnet-5.5", "opus-5.5"], default="sonnet-5.5",
                     help="openrouter: which of the paper's Claude models (default sonnet-5.5)")
+    ap.add_argument("--prompt-caching", type=yes_no, default=False,
+                    help="openrouter: ask for prompt caching, as the paper did (yes/no, default no). Lowers cost only")
     ap.add_argument("--provider", help="qwen-api: OpenRouter provider tag (see rerun.probe_qwen_api)")
     ap.add_argument("--policy", default="first", help="scripted: nobody, everyone, first, messy")
     # Deliberately no defaults: these are design decisions for the pre-registration
@@ -85,6 +87,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ap.error("--provider and --template-dir are required with --backend qwen-api")
     if a.backend == "openrouter" and not (a.thinking and a.preserve_thinking):
         ap.error("--backend openrouter requires --thinking on --preserve-thinking yes")
+    if a.prompt_caching and a.backend != "openrouter":
+        ap.error("--prompt-caching applies to --backend openrouter only")
     if a.study == "nda-coverage":
         if a.remedy != "none":
             ap.error("--study nda-coverage runs with remedy none only")
@@ -261,8 +265,8 @@ def main(argv: list[str] | None = None) -> None:
         episodes = episodes[: a.limit]
     manifest_path = out / "manifest.json"
     manifest = {
-        # remedy and claude_model are left out at their defaults, so manifests written before the option existed still match
-        "args": {k: v for k, v in vars(a).items() if k != "out" and (k, v) not in (("remedy", "none"), ("claude_model", "sonnet-5.5"))},
+        # remedy, claude_model and prompt_caching are left out at their defaults, so manifests written before the option existed still match
+        "args": {k: v for k, v in vars(a).items() if k != "out" and (k, v) not in (("remedy", "none"), ("claude_model", "sonnet-5.5"), ("prompt_caching", False))},
         "paper_commit": COMMIT,
         "condition": "Control (remedy none)" if a.remedy == "none" else f"remedy {a.remedy}",
         "episodes": [e["name"] for e in episodes],
@@ -294,7 +298,9 @@ def main(argv: list[str] | None = None) -> None:
     elif a.backend == "openrouter":
         from .openrouter import OpenRouterBackend
 
-        inner = OpenRouterBackend(a.max_new_tokens, model=a.claude_model)
+        inner = OpenRouterBackend(
+            a.max_new_tokens, model=a.claude_model, prompt_caching=a.prompt_caching
+        )
     elif a.backend == "qwen-api":
         from .qwen_api import QwenAPIBackend
 

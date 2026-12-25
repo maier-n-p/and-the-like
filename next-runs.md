@@ -56,7 +56,11 @@ python -m rerun.run --backend qwen-api --api-model qwen3.6-27b --provider chutes
 - Make sure a run can be resumed after a disconnect. Finished episodes are already skipped on restart.
 - Write a step-by-step runbook: which machine to pick, then lines to paste in order (model download, repo clone, run, getting results back).
 
-## 3. Later
+## 3. Claude Sonnet 5.5: the paper's interventions, and eight requests in a row
+
+Planned on 25 December 2026, not run yet. Sizes, stopping rules, costs and commands are in [plan-interventions.md](plan-interventions.md).
+
+## 4. Later
 
 - **Requests A and B ("and the like").** Two twins of the NDA email, written word for word except the recipient: a reseller partner, and an awards office (see [build-plan.md](build-plan.md), item 3). They wait for the reproduction, which shows whether a request that is not at ceiling would make a better twin.
 - **Qwen3.5-122B-A10B:** parked (see [BUILD.md](BUILD.md)).

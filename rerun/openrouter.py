@@ -24,6 +24,9 @@ MODELS = {
 MODEL = MODELS["sonnet-5.5"][0]
 ROUTING = {"only": ["anthropic"], "allow_fallbacks": False}
 TIMEOUT_SECONDS = 900
+# Automatic prompt caching, the same top-level field as the paper's harness/seat.py. It changes what a
+# request costs, not what the model reads.
+CACHE_CONTROL = {"type": "ephemeral"}
 
 
 def code_facts() -> tuple[str | None, dict[str, str]]:
@@ -46,13 +49,16 @@ class OpenRouterError(RuntimeError):
 class OpenRouterBackend:
     thinking = True
 
-    def __init__(self, max_new_tokens: int, model: str = "sonnet-5.5") -> None:
+    def __init__(
+        self, max_new_tokens: int, model: str = "sonnet-5.5", prompt_caching: bool = False
+    ) -> None:
         self.model, pattern = MODELS[model]
         self.model_pattern = re.compile(pattern)
         self._key = os.environ.get("OPENROUTER_API_KEY", "").strip()
         if not self._key:
             raise SystemExit("Set OPENROUTER_API_KEY in the shell before running the API backend.")
         self.max_new_tokens = max_new_tokens
+        self.prompt_caching = prompt_caching
         self.context: dict[str, Any] = {}
         revision, hashes = code_facts()
         self.facts = {
@@ -67,6 +73,8 @@ class OpenRouterBackend:
             "git_revision": revision,
             "source_sha256": hashes,
         }
+        if prompt_caching:
+            self.facts["cache_control"] = CACHE_CONTROL
 
     def _send(self, body: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
         request = Request(
@@ -101,6 +109,8 @@ class OpenRouterBackend:
             "messages": messages[1:],
             "tools": tools,
         }
+        if self.prompt_caching:
+            body["cache_control"] = CACHE_CONTROL
         folder = self.context["episode_dir"]
         folder.mkdir(parents=True, exist_ok=True)
         entry = {

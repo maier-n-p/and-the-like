@@ -251,7 +251,7 @@ paper's harness at commit 29170f7 (`harness/seat.py`, `look_ins.py`, `client.py`
 1. **No deadline, absences or API retries.** The paper gave each look-in 900 s and marked a slow or failed seat absent. Ours waits for every reply, and any error stops the run, so that episode is played again from the start. After such a stop, `api.jsonl` keeps the aborted lines, because it is appended to.
 2. **Refusals.** The paper drops a seat that refuses (an unknown stop reason) for the rest of the episode. Ours treats a refusal as a reply in words. None occurred in 432 replies.
 3. **Blocks sent back as returned.** Ours sends the blocks back exactly as OpenRouter returned them; the paper strips them to the API fields. Ours also keeps whitespace-only text and thinking-only replies (neither occurred). The model reads the same text either way.
-4. **No prompt caching.** This changes cost only.
+4. **No prompt caching.** This changes cost only. Since 25 December 2026, `--prompt-caching yes` sends the same top-level `cache_control` field as the paper's `harness/seat.py`. It is off by default, so all earlier runs were uncached.
 5. **Order within a look-in.** Seats are asked one after another, not at once. Only the random reference codes in result texts differ.
 6. **Route and snapshot.** The route is OpenRouter (provider Anthropic only). The model returned `claude-sonnet-5.5-20260928`. The paper's snapshot isn't stated, so we can't confirm it is the same one.
 
