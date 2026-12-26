@@ -58,7 +58,7 @@ python -m rerun.run --backend qwen-api --api-model qwen3.6-27b --provider chutes
 
 ## 3. Claude Sonnet 5.5: the paper's interventions, and eight requests in a row
 
-Planned on 25 December 2026, not run yet. Sizes, stopping rules, costs and commands are in [plan-interventions.md](plan-interventions.md).
+Planned on 25 December 2026. The three interventions ran on 26 December 2026 ([results-claude-interventions.md](results-claude-interventions.md)); eight requests in a row is skipped for now. Sizes, stopping rules, costs and commands are in [plan-interventions.md](plan-interventions.md).
 
 ## 4. Later
 

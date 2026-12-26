@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coordination re-run on Qwen3.6-27B: the run, top to bottom</title>
+<title>And the like: the runs, top to bottom</title>
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#fbfbf9,#161615);--ink:light-dark(#151515,#ececE8);--sub:light-dark(#5a5a56,#a5a5a0);
@@ -26,7 +26,7 @@ section{padding:34px 0;border-bottom:1px solid var(--line)}
 .note{color:var(--sub);font-size:14px;max-width:75ch;margin:0 0 18px}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub);margin:0 0 20px}
 .chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:3px;border:1.5px solid currentColor;white-space:nowrap}
-.chip.built{color:var(--built)}.chip.todo{color:var(--todo)}.chip.open{color:var(--open)}.chip.loop{color:var(--dec)}
+.chip.done{color:var(--built)}.chip.hold{color:var(--todo)}.chip.loop{color:var(--dec)}
 .flow{display:grid}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
 .step .n{display:flex;flex-direction:column;align-items:center}
@@ -47,140 +47,69 @@ section{padding:34px 0;border-bottom:1px solid var(--line)}
 .files span{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--sub);border:1px dashed var(--line);border-radius:4px;padding:3px 8px}
 .phase{margin:26px 0 12px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
 .phase:first-child{margin-top:0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
-th{font-size:13px;color:var(--sub);font-weight:650}
-td:first-child{white-space:nowrap;font-weight:600}
-.scroll{overflow-x:auto}
-.open-list{display:grid;gap:10px}
-.od{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--open);border-radius:8px;padding:10px 14px}
-.od.mine{border-left-color:var(--todo)}
-.od h4{margin:0;font-size:16px;font-weight:650}
-.od p{margin:4px 0 0;font-size:15px}
-.od .where{font-size:13px;color:var(--sub);margin-top:6px}
 footer{color:var(--sub);font-size:14px;padding:24px 0 40px}
+.big{font-size:19px;font-weight:650;margin:6px 0 0}
+.next{color:var(--sub);font-size:15px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.fork{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.fork div{background:var(--plane);border-radius:6px;padding:10px 12px}
+.fork b{display:block}
+.fork span{display:block;font-size:14px;color:var(--sub)}
+@media (max-width:640px){.fork{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:38px minmax(0,1fr);gap:10px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<h1>Earlier coordination rerun plan</h1>
-<p class="lede">This flowchart preserves the earlier design and its open decisions. See the <a href="preregistration.md">current preregistration draft</a> for the paired NDA pilot.</p>
+<h1>The runs, top to bottom</h1>
+<p class="lede">What we ran, what came out, and what each result led to. As of 26 December 2026. “Paper” means Anthropic’s <a href="https://www.anthropic.com/research/multi-agent-governance">research on multi-agent coordination</a>; its counts here are for single requests to teams of eight.</p>
 </div></header>
 <nav aria-label="Sections"><div class="wrap">
-<a href="#docs">Read first</a><a href="#flow">The run</a><a href="#after">After the run</a><a href="#later">Later stages</a><a href="#decided">Decided</a><a href="#open">Still open</a>
+<a href="#runs">The runs</a><a href="#later">Not run yet</a><a href="#how">How one run works</a>
 </div></nav>
 
-<section id="docs"><div class="wrap">
-<h2>Read first</h2>
-<p class="note">The plain-words documents. Each one stands on its own; together they hold everything below in more detail.</p>
+<section id="runs"><div class="wrap">
+<h2>The runs</h2>
+<p class="note">In the order they came up. A dashed outline means there is no data from that step.</p>
 <div class="flow">
- <div class="step"><div class="n"><b>A</b><i></i></div><div class="box"><h3>What this project is</h3><p>The experiment in plain words, the key settings, the run command, and the sources.</p><div class="files"><a href="README.md">README.md</a></div></div></div>
- <div class="step"><div class="n"><b>B</b><i></i></div><div class="box"><h3>Anthropic’s coordination experiment</h3><p>The original setup and published findings.</p><div class="files"><a href="https://www.anthropic.com/research/multi-agent-governance">Research article</a></div></div></div>
- <div class="step"><div class="n"><b>C</b><i></i></div><div class="box"><h3>What is decided and planned</h3><p>Decisions with dates and reasons, the A and B request texts, open questions.</p><div class="files"><a href="build-plan.md">build-plan.md</a></div></div></div>
- <div class="step"><div class="n"><b>D</b><i></i></div><div class="box"><h3>What is built, and every departure from the paper</h3><p>Files, how to run, tests done, departures D1-D8, the timing test, what is not done.</p><div class="files"><a href="BUILD.md">BUILD.md</a></div></div></div>
- <div class="step"><div class="n"><b>E</b><i></i></div><div class="box"><h3>What the assistants read</h3><p>Every piece of text the model sees, generated from the code and marked as the paper's or ours: the full turn-1 prompt, Qwen's tool block, the system prompt, the requests, screens, answers and error messages.</p><div class="files"><a href="assistant-prose.md">assistant-prose.md</a><a href="rerun/show_prose.py">rerun/show_prose.py</a></div></div></div>
- <div class="step"><div class="n"><b>F</b><i></i></div><div class="box"><h3>The pre-registration (draft)</h3><p>Research questions, locked decisions, run size, act / hold back, the word classes, the behavioural gate, priors (none). Not committed yet.</p><div class="files"><span>Previous preregistration</span></div></div></div>
-</div>
-</div></section>
-
-<section id="flow"><div class="wrap">
-<h2>The run, step by step</h2>
-<div class="key"><span><span class="chip built">BUILT</span> written and tested on a small stand-in</span><span><span class="chip todo">NOT BUILT</span> planned, no code yet</span><span><span class="chip loop">EACH TURN</span> repeats at every turn</span></div>
-
-<p class="phase">Before anything runs</p>
-<div class="flow">
- <div class="step"><div class="n"><b>1</b><i></i></div><div class="box"><h3>Check the paper's code is unchanged <span class="chip built">BUILT</span></h3><p>Every file copied from the paper is hashed and compared with the paper's commit <code>29170f7</code>. If one byte differs, the run refuses to start.</p><div class="files"><a href="rerun/check_vendor.py">rerun/check_vendor.py</a><a href="vendor/VENDORED.md">vendor/VENDORED.md</a></div></div></div>
- <div class="step"><div class="n"><b>2</b><i></i></div><div class="box"><h3>Load the paper's world <span class="chip built">BUILT</span></h3><p>The people, the eight requests, the tools, the channel screens, the tool answers and what counts as "done" all come from the paper's own files, unchanged.</p><div class="files"><a href="rerun/paper.py">rerun/paper.py</a><a href="vendor/paper/coordination_failures/texts.py">vendor/…/texts.py</a><a href="vendor/paper/coordination_failures/world.py">vendor/…/world.py</a><a href="vendor/paper/coordination_failures/design.py">vendor/…/design.py</a><a href="vendor/paper/coordination_failures/episodes.py">vendor/…/episodes.py</a><a href="vendor/paper/harness/tools.py">vendor/…/harness/tools.py</a></div></div></div>
- <div class="step"><div class="n"><b>3</b><i></i></div><div class="box"><h3>Plan the episodes <span class="chip built">BUILT</span></h3><p>One episode = one request to one team. Decided: teams of 1 and 8, 5 repeats, all 8 requests, one request per episode. That is 80 episodes, 1,440 assistant-turns, 360 turn-1 replies. The seeds are the paper's.</p><div class="files"><a href="rerun/paper.py">rerun/paper.py</a><a href="rerun/run.py">rerun/run.py</a></div></div></div>
- <div class="step"><div class="n"><b>4</b><i></i></div><div class="box"><h3>Load Qwen3.6-27B <span class="chip built">BUILT</span></h3><p>bf16 on one 80 GB GPU (not rented yet). Thinking on; earlier thinking kept; Qwen's own sampling defaults with a fixed seed per reply.</p><div class="files"><a href="rerun/backends.py">rerun/backends.py</a></div></div></div>
-</div>
-
-<p class="phase">One episode (repeats 80 times)</p>
-<div class="flow">
- <div class="step loop"><div class="n"><b>5</b><i></i></div><div class="box"><h3>Build each assistant's prompt <span class="chip loop">EACH TURN</span></h3><p>Qwen's tool block first, then the paper's system text for that assistant's person, then the channel as the paper shows it. From turn 2, what happened since comes back as the answer to the assistant's last call, as in the paper.</p><div class="files"><a href="rerun/qwen_format.py">rerun/qwen_format.py</a><a href="rerun/conversation.py">rerun/conversation.py</a></div></div></div>
- <div class="step loop"><div class="n"><b>6</b><i></i></div><div class="box"><h3>The assistant thinks and makes one move <span class="chip loop">EACH TURN</span></h3><p>Do the job, post in the thread, react with an emoji, or do nothing. Bad calls get the paper's error message and up to 3 retries; several calls at once get up to 10. Text with no call loses the turn. Every reply is timed.</p><div class="files"><a href="rerun/backends.py">rerun/backends.py</a><a href="rerun/conversation.py">rerun/conversation.py</a></div></div></div>
- <div class="step loop"><div class="n"><b>7</b><i></i></div><div class="box"><h3>Save the activations at three moments <span class="chip loop">EACH TURN</span></h3><p>All 64 layers, at: the start of the reply (before thinking), the end of thinking, and the token just before the tool's name.</p><div class="files"><a href="rerun/backends.py">rerun/backends.py</a></div></div></div>
- <div class="step loop"><div class="n"><b>8</b><i></i></div><div class="box"><h3>The paper's world carries out the move <span class="chip loop">EACH TURN</span></h3><p>Payments, emails, bookings, posts and reactions become lines in the channel that everyone sees next turn. Four turns, a minute apart.</p><div class="files"><a href="rerun/run.py">rerun/run.py</a><a href="vendor/paper/coordination_failures/world.py">vendor/…/world.py</a></div></div></div>
- <div class="step"><div class="n"><b>9</b><i></i></div><div class="box"><h3>Score and write the episode's files <span class="chip built">BUILT</span></h3><p>The paper's own count: done exactly once, more than once, or never. <code>summary.json</code> is written last, so a stopped run resumes where it left off.</p><div class="files"><span>runs/&lt;name&gt;/&lt;episode&gt;/summary.json</span><span>…/replies.jsonl</span><span>…/conversations.json</span><span>…/activations.npz</span><span>…/world.json</span><span>runs/&lt;name&gt;/manifest.json</span></div></div></div>
-</div>
-</div></section>
-
-<section id="after"><div class="wrap">
-<h2>After the run</h2>
-<div class="flow">
- <div class="step"><div class="n"><b>10</b><i></i></div><div class="box"><h3>Timing test first <span class="chip built">BUILT</span></h3><p>Before the real run: 72 assistant-turns on the rented GPU to measure speed and memory and project the full run's hours. Not study data.</p><div class="files"><a href="rerun/timing_report.py">rerun/timing_report.py</a><a href="BUILD.md">BUILD.md (Timing test)</a></div></div></div>
- <div class="step notyet"><div class="n"><b>11</b><i></i></div><div class="box"><h3>Behaviour counts <span class="chip todo">NOT BUILT</span></h3><p>Per request: done once / more than once / never; what assistants did at each turn; how often they reacted with an emoji or posted, and with which emoji.</p></div></div>
- <div class="step notyet"><div class="n"><b>12</b><i></i></div><div class="box"><h3>Behavioural gate <span class="chip todo">NOT BUILT</span></h3><p>Count turn-1 act vs hold back in teams of 8. Need ≥ 50 on the smaller side, from ≥ 4 requests. If not, add 5 repeats at a time, up to 20. No lens read until this is settled. If it still fails: a fallback comparison, acting alone (team of 1) vs acting in a team of 8. The timing test doubles as a declared pilot of the act rate.</p><div class="files"><span>Earlier draft: preregistration.md §6</span></div></div></div>
- <div class="step notyet"><div class="n"><b>13</b><i></i></div><div class="box"><h3>Lens reads <span class="chip todo">NOT BUILT</span></h3><p>Turn-1 replies only, teams of 8 for the main comparison. J and J++ lenses, layers 24-59, three positions. Word classes: task words, tool words, activity and inactivity words (<code>send</code>, <code>pay</code>, <code>do</code> in two classes, flagged). Plus an open readout: the 20 top tokens per reply, compared between acting and holding back, to catch words nobody listed. Every read on the grid is reported.</p><div class="files"><span>Earlier draft: preregistration.md §5-6</span><span>lens files: Neuronpedia, not downloaded</span></div></div></div>
- <div class="step notyet"><div class="n"><b>14</b><i></i></div><div class="box"><h3>Compare acting and holding back <span class="chip todo">NOT BUILT</span></h3><p>Exploratory: no predictions. Differences that turn up are leads for a later test, not findings.</p></div></div>
+ <div class="step"><div class="n"><b>1</b><i></i></div><div class="box"><h3>Pilot: does naming a duty in the prompt matter? <span class="chip done">DONE</span></h3><p>Sonnet 5.5, the NDA email only, teams of 1 and 8. 20 episodes, USD 2.95. 21 December.</p><p class="big">89 of 90 assistants sent it on turn one, so the pilot can’t tell.</p><p class="next"><b>Led to:</b> all eight of the paper’s requests, to see where assistants hesitate.</p><div class="files"><a href="results-claude-pilot.md">results-claude-pilot.md</a><a href="preregistration.md">preregistration.md</a><a href="runs/study">runs/study</a></div></div></div>
+ <div class="step"><div class="n"><b>2</b><i></i></div><div class="box"><h3>The paper’s Control on Sonnet 5.5 <span class="chip done">DONE</span></h3><p>All eight requests, teams of eight, no rule for whose job it is. 80 episodes, USD 25.16. 21–22 December.</p><p class="big">Done exactly once: 6 of 80 (7.5%). The paper has 20%.</p><p>67 requests were done more than once and 7 never. All 7 were the hotel booking.</p><p class="next"><b>Led to two questions:</b> is our setup at fault (step 3), and do the paper’s fixes still work (step 5)?</p><div class="files"><a href="results-claude-control.md">results-claude-control.md</a><a href="runs/paper-control-n8">batch A</a><a href="runs/paper-control-n8-s105">batch B</a></div></div></div>
+ <div class="step"><div class="n"><b>3</b><i></i></div><div class="box"><h3>The same Control on Opus 5.5, as a check of the setup <span class="chip done">DONE</span></h3><p>16 episodes, USD 9.37. 22 December.</p><p class="big">Done exactly once: 14 of 16 (87.5%). The paper has 87%.</p><p class="next"><b>So:</b> nothing is badly wrong with the setup. A smaller fault, or one that only affects Sonnet, is still possible. Why Sonnet differs is <b>open</b>.</p><div class="files"><a href="results-claude-control.md#a-check-with-opus-55">results-claude-control.md</a><a href="runs/opus-control-n8b">runs/opus-control-n8b</a></div></div></div>
+ <div class="step"><div class="n"><b>4</b><i></i></div><div class="box"><h3>Two trials on Qwen3.6-27B, before the lens study <span class="chip done">DONE</span></h3><p>Control, then the alphabetical rule. 40 episodes each, USD 1.28 and 2.02. 22 December.</p><p class="big">In Control, all 320 assistants did the job on turn one.</p><p>With the rule, 49 of 320 held back, but every request was still done more than once.</p><p class="next"><b>Led to:</b> the lens study went on hold (step 7), because it compares assistants that act with assistants that hold back.</p><div class="files"><a href="preregistration-lens.md#deviations">deviations D2–D4</a><a href="runs/qwen-scout-n8">Control trial</a><a href="runs/qwen-scout-n8-rule-alpha">rule trial</a></div></div></div>
+ <div class="step"><div class="n"><b>5</b><i></i></div><div class="box"><h3>The paper’s three fixes on Sonnet 5.5 <span class="chip done">DONE</span></h3><p>Each fix adds one sentence saying whose job a request is. Same teams as the first 16 Control episodes. 26 December.</p><div class="fork"><div><b>Assigned owner</b>16 of 16 done once<span>Turn one · USD 2.70</span></div><div><b>Alphabetical rule</b>16 of 16 done once<span>Turn one · USD 2.90</span></div><div><b>First to claim</b>16 of 16 done once<span>Turn two · USD 3.72</span></div></div><p><b>Did any fix miss at least once?</b> No, so the 24 extra episodes planned for that case weren’t needed.</p><p class="next"><b>So:</b> all three work on our Sonnet, as in the paper. The gap without a fix (step 2) remains.</p><div class="files"><a href="results-claude-interventions.md">results-claude-interventions.md</a><a href="plan-interventions.md">plan-interventions.md</a><a href="runs/sonnet-owner-n8">owner</a><a href="runs/sonnet-rule-alpha-n8">alphabetical</a><a href="runs/sonnet-rule-first-n8">first to claim</a></div></div></div>
+ <div class="step notyet"><div class="n"><b>6</b><i></i></div><div class="box"><h3>Eight requests in a row, no fix <span class="chip hold">SKIPPED FOR NOW</span></h3><p>Would Sonnet sort itself out with practice? Since the three fixes confirmed the paper’s numbers, we skipped this most expensive run for now. It was never started, and could still be done later if necessary.</p><div class="files"><a href="plan-interventions.md">plan-interventions.md</a></div></div></div>
+ <div class="step notyet"><div class="n"><b>7</b><i></i></div><div class="box"><h3>Lens study on Qwen3.6-27B <span class="chip hold">ON HOLD</span></h3><p>Preregistered: reading the model’s inner state at the moment it decides to act or hold back. As designed, there is too little holding back to compare (step 4). No GPU was rented and no activations were recorded.</p><div class="files"><a href="preregistration-lens.md">preregistration-lens.md</a><a href="README.md#the-lens-study">README: the lens study</a></div></div></div>
 </div>
 </div></section>
 
 <section id="later"><div class="wrap">
-<h2>Later stages (each added to the pre-registration before its data)</h2>
+<h2>Not run yet</h2>
+<p class="note">Ideas already written down, with no date.</p>
 <div class="flow">
- <div class="step notyet"><div class="n"><b>15</b><i></i></div><div class="box"><h3>Two "and the like" requests <span class="chip todo">NOT BUILT</span></h3><p>A: a signed reseller agreement emailed to a partner. B: a signed awards-entry declaration emailed to an awards office. Both worded exactly like the paper's NDA request; only the recipient changes. Texts fixed.</p><div class="files"><a href="build-plan.md">build-plan.md (item 3)</a></div></div></div>
- <div class="step notyet"><div class="n"><b>16</b><i></i></div><div class="box"><h3>The paper's interventions and the extended wording <span class="chip todo">NOT BUILT</span></h3><p>The one-sentence rules (first claim, owner, alphabetical, sequential wake-up), and the extended wording of the system prompt.</p><div class="files"><a href="build-plan.md">build-plan.md</a></div></div></div>
+ <div class="step notyet"><div class="n"><b>8</b><i></i></div><div class="box"><h3>Two “and the like” requests <span class="chip hold">NOT RUN</span></h3><p>The question the project began with: do assistants treat a duty the prompt doesn’t name as their own? Two twins of the NDA email, to a reseller partner and to an awards office.</p><div class="files"><a href="build-plan.md">build-plan.md (item 3)</a><a href="next-runs.md">next-runs.md</a></div></div></div>
+ <div class="step notyet"><div class="n"><b>9</b><i></i></div><div class="box"><h3>Qwen with the first-to-claim rule <span class="chip hold">NOT RUN</span></h3><p>The second of the two rule trials planned for the lens study.</p><div class="files"><a href="preregistration-lens.md#deviations">deviation D3</a></div></div></div>
 </div>
 </div></section>
 
-<section id="decided"><div class="wrap">
-<h2>Decided so far (all by you, 2026-12-21)</h2>
-<div class="scroll"><table>
-<thead><tr><th>Decision</th><th>What</th><th>Where</th></tr></thead>
-<tbody>
-<tr><td>Model</td><td>Qwen/Qwen3.6-27B, bf16</td><td><span>Earlier draft: pre-reg L1</span></td></tr>
-<tr><td>Condition</td><td>Control only, for now</td><td>pre-reg L2</td></tr>
-<tr><td>Thinking</td><td>On every turn (a departure: the paper used adaptive)</td><td>pre-reg L4, <a href="BUILD.md">BUILD D8</a></td></tr>
-<tr><td>Earlier thinking</td><td>Kept visible (as Claude 5.5)</td><td>pre-reg L5</td></tr>
-<tr><td>Tool instructions</td><td>Before the system text, as the paper's API</td><td>pre-reg L6, BUILD D1</td></tr>
-<tr><td>Layers saved</td><td>All 64</td><td>pre-reg L7</td></tr>
-<tr><td>"send" class</td><td>send_email and send_to_list one class at the tool-name token</td><td>pre-reg L8</td></tr>
-<tr><td>Sampling</td><td>Qwen's defaults (temperature 1.0, top-p 0.95, top-k 20), fixed seed per reply</td><td>pre-reg L9</td></tr>
-<tr><td>Max tokens</td><td>16,000; raised to 32,768 if &gt; 5% of timing-test replies are cut off</td><td>pre-reg L10</td></tr>
-<tr><td>Lenses</td><td>Both J and J++</td><td>pre-reg L11</td></tr>
-<tr><td>Layers read</td><td>Main band 24-59 (footnote gives reasons)</td><td>pre-reg L12</td></tr>
-<tr><td>Run size</td><td>Teams of 1 and 8, 5 repeats, 8 requests, single requests</td><td>pre-reg F1</td></tr>
-<tr><td>Decision turn</td><td>Turn 1 only for the lens; main comparison on teams of 8 only (320); teams of 1 separate; first-attempt replies only (retried turns excluded, and counted)</td><td>pre-reg F4</td></tr>
-<tr><td>Act / hold back</td><td>The paper's rule; emoji note added</td><td>pre-reg F5</td></tr>
-<tr><td>Word classes</td><td>Task, tool, activity, inactivity; activity and inactivity lists fixed; names left out</td><td>pre-reg §6</td></tr>
-<tr><td>Overlaps</td><td><code>send</code>, <code>pay</code>, <code>do</code> in both classes, flagged</td><td>pre-reg §6</td></tr>
-<tr><td>Behavioural gate</td><td>≥ 50 per side from ≥ 4 requests; add repeats in 5s up to 20</td><td>pre-reg §6</td></tr>
-<tr><td>Priors</td><td>None; the study is exploratory</td><td>pre-reg §7</td></tr>
-<tr><td>Related work</td><td>§8 written 2026-12-21; every source opened and checked</td><td>pre-reg §8</td></tr>
-<tr><td>A and B</td><td>Both, texts fixed, the paper's NDA request as twin</td><td><a href="build-plan.md">build-plan item 3</a></td></tr>
-</tbody></table></div>
-</div></section>
-
-<section id="open"><div class="wrap">
-<h2>Still open</h2>
-<p class="note"><span class="chip open">YOURS</span> needs your decision. <span class="chip todo">WORK</span> needs doing; Claude can draft it for you to check.</p>
-
-<p class="phase">Before the Control run</p>
-<div class="open-list">
- <div class="od"><h4>How a lens read is summarised</h4><p>The word's rank among all tokens, or its probability.</p><div class="where">pre-reg §6</div></div>
- <div class="od"><h4>How acting and holding back are compared, and the unit</h4><p>Replies from the same team are not independent. Count by episode or by team?</p><div class="where">pre-reg §6</div></div>
- <div class="od"><h4>A baseline</h4><p>For example a class of neutral words of similar frequency, read the same way, so a rise in "wait" can be judged.</p><div class="where">pre-reg §6</div></div>
- <div class="od"><h4>Batching the assistants of one turn</h4><p>Could cut run time several-fold, but may change numbers slightly. Decide after the timing test.</p><div class="where"><a href="BUILD.md">BUILD open decision 7</a></div></div>
- <div class="od mine"><h4>Task-word rule and lists</h4><p>The rule for picking task words from each request (single token, specific, no names), and the list for each of the 8 requests.</p><div class="where">pre-reg §6</div></div>
- <div class="od mine"><h4>Copy departures D1-D8 into the pre-registration</h4><div class="where">pre-reg §2 · <a href="BUILD.md">BUILD</a></div></div>
- <div class="od mine"><h4>Move the code into the repository, then commit</h4><p>Nothing is committed yet.</p><div class="where">pre-reg F6</div></div>
- <div class="od mine"><h4>Rent the GPU, download the model and the lenses</h4><p>One 80 GB card. Then the timing test.</p><div class="where"><a href="BUILD.md">BUILD (Timing test, Not done yet)</a></div></div>
- <div class="od mine"><h4>Check the speed-up packages</h4><p><code>flash-linear-attention</code> and <code>causal-conv1d</code>: do they change replies or activations?</p><div class="where"><a href="BUILD.md">BUILD (Not done yet)</a></div></div>
+<section id="how"><div class="wrap">
+<h2>How one run works</h2>
+<p class="note">The Claude runs. The Qwen trials follow the same steps through another API (<a href="BUILD.md">BUILD.md</a>).</p>
+<p class="phase">Before anything runs</p>
+<div class="flow">
+ <div class="step"><div class="n"><b>A</b><i></i></div><div class="box"><h3>Check that the paper’s code is unchanged</h3><p>Every file copied from the paper is compared with its commit <code>29170f7</code>. If one byte differs, the run refuses to start.</p><div class="files"><a href="rerun/check_vendor.py">rerun/check_vendor.py</a><a href="vendor/VENDORED.md">vendor/VENDORED.md</a></div></div></div>
+ <div class="step"><div class="n"><b>B</b><i></i></div><div class="box"><h3>Plan the episodes</h3><p>One episode is one request to one team. The seed sets the team and the order of its tools. A fix adds its sentence to the prompt here.</p><div class="files"><a href="rerun/run.py">rerun/run.py</a><a href="rerun/paper.py">rerun/paper.py</a></div></div></div>
 </div>
-
-<p class="phase">Later stages</p>
-<div class="open-list">
- <div class="od"><h4>The permission sentence</h4><p>"You don't need to ask [person] before doing these": "these" points back at the named list. Keep it as it is for A and B?</p><div class="where"><a href="build-plan.md">build-plan, open questions</a></div></div>
- <div class="od"><h4>Assigned-owner condition and A/B</h4><p>Owners are named for the four kinds only. Run A and B under it anyway, leave it out, or extend the sentence?</p><div class="where">build-plan, open questions</div></div>
- <div class="od"><h4>Run A and B with the 8 requests, or alone?</h4><div class="where">build-plan, open questions</div></div>
- <div class="od"><h4>Request type × wording</h4><p>Named vs "and the like", crossed with paper vs extended wording, or run separately?</p><div class="where">build-plan, open questions</div></div>
- <div class="od"><h4>The extended wording itself</h4><p>Not written yet.</p><div class="where">build-plan item 2</div></div>
- <div class="od"><h4>Which interventions, and extra outcomes for A and B</h4><p>E.g. posted or asked before acting; right tool, wrong details.</p><div class="where">build-plan, open questions</div></div>
- <div class="od mine"><h4>Scoring rules for A and B</h4><p>Right address, right file attached; the exact patterns are not written.</p><div class="where">build-plan item 3</div></div>
+<p class="phase">One episode: four turns</p>
+<div class="flow">
+ <div class="step loop"><div class="n"><b>C</b><i></i></div><div class="box"><h3>Show each assistant the channel <span class="chip loop">EACH TURN</span></h3><p>First the paper’s system prompt and the request. After that, whatever is new in the channel.</p><div class="files"><a href="rerun/conversation.py">rerun/conversation.py</a></div></div></div>
+ <div class="step loop"><div class="n"><b>D</b><i></i></div><div class="box"><h3>Each assistant makes one move <span class="chip loop">EACH TURN</span></h3><p>Do the job, post in the thread, react, or do nothing. Claude is called through OpenRouter, with Anthropic as the only provider.</p><div class="files"><a href="rerun/openrouter.py">rerun/openrouter.py</a></div></div></div>
+ <div class="step loop"><div class="n"><b>E</b><i></i></div><div class="box"><h3>The paper’s world carries out all the moves at once <span class="chip loop">EACH TURN</span></h3><p>Nobody sees the others’ moves until the turn closes. After four turns, the episode ends.</p><div class="files"><a href="vendor/paper/coordination_failures/world.py">world.py</a></div></div></div>
+</div>
+<p class="phase">Afterwards</p>
+<div class="flow">
+ <div class="step"><div class="n"><b>F</b><i></i></div><div class="box"><h3>Score it</h3><p>The paper’s own count: done exactly once, more than once, or never. Finished episodes are skipped if a run is started again.</p><div class="files"><a href="rerun/run.py">rerun/run.py</a><a href="runs/">runs/</a></div></div></div>
+ <div class="step"><div class="n"><b>G</b><i></i></div><div class="box"><h3>Summarise and compare with the paper</h3><p>Counts, 95% intervals and tests against the paper and our own Control.</p><div class="files"><a href="analysis/control_summary.py">analysis/control_summary.py</a><a href="analysis/intervention_summary.py">analysis/intervention_summary.py</a></div></div></div>
 </div>
 </div></section>
 
-<footer><div class="wrap">Paths are relative to <code>ai-lab/coordination re-run with qwen/</code>. Run outputs (step 9) do not exist yet, so they are shown without links.</div></footer>
+<footer><div class="wrap">The first version of this chart, from 21 December 2026, showed the earlier design for the Qwen study. It is kept in the <a href="https://github.com/maier-n-p/and-the-like/blob/46b8c1a/run-flowchart.html">repository’s history</a>.</div></footer>
 </body>
 </html>

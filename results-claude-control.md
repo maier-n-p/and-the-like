@@ -8,6 +8,8 @@ Our Claude Sonnet 5.5 **does not reproduce** the paper's Control results. It com
 
 **A small check with Opus 5.5 came out as the paper reports,** on the same code, prompts and route: 14 of 16 episodes done exactly once (87.5%), against the paper's 87% for Opus. That rules out a gross fault in our setup, but not a smaller one, or one that only affects Sonnet. The cause of the Sonnet gap is open. One candidate is that the paper ran a different Sonnet 5.5 snapshot, which can't be checked from outside.
 
+**Added on 26 December 2026:** with any of the paper's three fixes, the same Sonnet does every request exactly once, 16 of 16 each time ([results-claude-interventions.md](results-claude-interventions.md)). The gap described here is in the Control condition, with no fix.
+
 ## What was run
 
 The paper's Control condition: the original prompts, world and scoring, all 8 single requests, teams of eight, 4 turns. The route was OpenRouter with Anthropic as the only provider, adaptive thinking, model `anthropic/claude-sonnet-5.5`. How our runner compares with the paper's harness is in [BUILD.md](BUILD.md), "Claude path vs the paper's harness".

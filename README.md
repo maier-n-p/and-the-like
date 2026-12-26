@@ -2,12 +2,15 @@
 
 **Looking for the Jacobian-lens study? It was preregistered and is now on hold. What happened is at the end of this page: [The lens study](#the-lens-study).**
 
-**Where things stand (22 December 2026)**
+Most of this README is about us wrestling with the paper's Control condition, which we couldn't reproduce on Sonnet 5.5. The [three interventions from the paper](#the-papers-interventions-on-our-sonnet) that we ran later, on 26 December 2026, all came out as the paper reports. We still don't rule out that the problem with the Control is on our side.
+
+**Where things stand (26 December 2026)**
 
 | Part | Status | In one line |
 |---|---|---|
 | Pilot on Claude Sonnet 5.5 (preregistered) | Done | Ceiling: nearly every assistant sent the NDA, with or without the duty in the prompt, so the question could not be tested. [Results](results-claude-pilot.md) |
-| Re-run of the paper's Control on Claude | Done | Sonnet 5.5 does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. Opus 5.5, a small check on the same setup, came out as the paper reports. Why Sonnet differs is open. [Results](results-claude-control.md) |
+| Three of the paper's interventions on Claude Sonnet 5.5 | Done | 16 of 16 requests done exactly once with each, as the paper reports. [Results](results-claude-interventions.md) |
+| Re-run of the paper's Control on Claude | Done | With no fix, Sonnet 5.5 does not reproduce the paper's numbers: more duplicates, fewer requests done exactly once. Opus 5.5, a small check on the same setup, came out as the paper reports. Why Sonnet differs is open. [Results](results-claude-control.md) |
 | Lens study on Qwen3.6-27B (preregistered) | On hold | Dead on arrival as preregistered: in a trial run, Qwen acted on turn one in all 320 seats, so there is no holding back to compare. We are thinking about what to do. [More](#the-lens-study) |
 
 ## How the project started
@@ -28,6 +31,23 @@ The [preregistration](preregistration.md) set out a behavioral pilot on Claude S
 
 The pilot ran on 21 December 2026: all 20 episodes completed without errors, and first-turn completion was at ceiling in both conditions. **So the pilot cannot tell whether listing a duty matters:** nearly every assistant acted whether or not "emails to vendors" was in its prompt, and a ceiling leaves no room to show a difference. Testing that needs a request where assistants hesitate. See [results-claude-pilot.md](results-claude-pilot.md). The repository also contains the Qwen3.6-27B pipeline for Jacobian-lens analysis (see [BUILD.md](BUILD.md)). The lens study it was built for is on hold (see [the end of this page](#the-lens-study)).
 
+## The paper's interventions on our Sonnet
+
+The paper also tests simple interventions ("fixes" below) against duplicated and dropped requests. We ran three of them on Claude Sonnet 5.5 (26 December 2026, 16 episodes each, USD 9.32 in total). Each adds one sentence to every assistant's prompt, and nothing else changes. Full write-up: [results-claude-interventions.md](results-claude-interventions.md).
+
+| Sonnet 5.5, teams of eight | What the sentence says | Ours: done exactly once | Paper: done exactly once |
+|---|---|---|---|
+| No fix (Control) | – | 6 of 80 (7.5%) | 63 of 320 (20%) |
+| **Assigned owner** | Each kind of request belongs to one named person's assistant | **16 of 16** | 320 of 320 |
+| **Alphabetical rule** | It goes to the assistant of whoever comes first alphabetically | **16 of 16** | 319 of 320 |
+| **First to claim** | It goes to the first assistant to claim it in the thread | **16 of 16** | 320 of 320 |
+
+- **All three came out as the paper reports.** Once the team knew whose job a request was, none was duplicated or dropped. No difference from the paper was detected.
+- **The assistants follow the rule as meant.** With an owner or the alphabetical rule, the right assistant did the job on turn one, and the other seven did nothing. With first to claim, all eight claimed it on turn one, and on turn two the first in the thread did it.
+- **The hotel booking.** In our Control it was never booked in 7 of 10 episodes. With a fix, it was booked exactly once in all 6.
+- **From here on, we measure differences against our own runs, not the paper's.** For the three fixes, that is our Control (6 of 80). Later studies will bring their own comparison group, run on the same setup. Our Sonnet starts from a different place than the paper's, and we haven't been able to explain why, so comparing across the two would mix that gap into the result. The paper's numbers stay beside ours for reference.
+- **What this doesn't show.** With 16 of 16, the true rate could still be as low as 81% (95% interval), and the runs can't say which fix is best. They also don't explain why our Control differs from the paper's, and don't rule out a problem in our setup.
+
 ## The paper's Control, re-run on Claude
 
 The pilot's NDA request turned out to be at ceiling, so we stepped back and re-ran the paper's own Control condition: all eight requests, teams of eight, 10 episodes each, on Claude Sonnet 5.5 (21–22 December 2026, USD 25.16). Then, as a check on the whole setup, Opus 5.5 ran 16 episodes the same way (22 December 2026, USD 9.37). Full write-up: [results-claude-control.md](results-claude-control.md).
@@ -47,7 +67,7 @@ Intervals and tests are in the [write-up](results-claude-control.md#compared-wit
 - **The one match is weak.** All seven "never done" episodes are the prepaid hotel booking. There, assistants claimed the booking, asked for confirmation, and waited.
 - **Where assistants split:** the van booking, both invoices and both list sends. The NDA and headcount emails are at ceiling.
 - **The paper's numbers are pooled.** Its tables combine all eight requests, which suits its question about coordination in general. In our runs, though, the requests behave very differently, and from outside we can't tell whether the paper's own data splits the same way ([more](results-claude-control.md#by-request)).
-- **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). So a bug in this runner is unlikely.
+- **An earlier run of ours found the same gap** with separately written code: 6% done once in 16 episodes ([court-ceremony](https://github.com/maier-n-p/court-ceremony), not pooled). That makes a bug in this runner alone less likely. It doesn't rule out a problem on our side, since both projects are ours and used the same route.
 - **What we checked on our side.** Before suspecting anything outside our control, we looked for the cause in our own work. The author spent an afternoon racking her brain over where our setup could differ from the paper's, going through ideas and tests with Claude Opus 5.5 until neither of them could think of anything more. Two Claude Opus 5.6 instances were then tasked to review the setup with fresh "eyes". What was checked:
   - an audit of our runner against the paper's own harness: prompts, tools, API settings, turn rules and scoring ([BUILD.md](BUILD.md));
   - the paper's simulator is used unchanged, at a pinned commit, and checked for changes on every run;
@@ -97,7 +117,7 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
   - The rule barely helps coordination. The alphabetically first assistant acted in all 40 episodes, but so did 231 of the other 280, so every request was still done more than once. The headcount email fell to 4–5 sends; both invoices stayed at 8 every time.
   - Data: [runs/qwen-scout-n8-rule-alpha](runs/qwen-scout-n8-rule-alpha), deviation [D3](preregistration-lens.md#deviations). A trial with the paper's other rule (whoever claims it first in the thread) hasn't been run.
 
-**Next.** Nothing is scheduled. The lens study on Qwen3.6-27B was next, but it is on hold ([why](#the-lens-study)).
+**Next.** Nothing is scheduled. The paper also gave teams eight requests in a row. We planned that run, but since the three fixes confirmed the paper's numbers, we skipped it for now, as the most expensive one ([plan](plan-interventions.md)). The lens study on Qwen3.6-27B is on hold ([why](#the-lens-study)).
 
 ### All runs at a glance
 
@@ -109,6 +129,9 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
 | [runs/paper-control-n8](runs/paper-control-n8) | Sonnet 5.5, OpenRouter | Paper's Control, batch A (seeds 100–104), teams of 8 | 40 | USD 25.16 for both batches | [results-claude-control.md](results-claude-control.md) |
 | [runs/paper-control-n8-s105](runs/paper-control-n8-s105) | Sonnet 5.5, OpenRouter | Paper's Control, batch B (seeds 105–109), teams of 8 | 40 | (with batch A) | [results-claude-control.md](results-claude-control.md) |
 | [runs/opus-control-n8b](runs/opus-control-n8b) | Opus 5.5, OpenRouter | Check of the setup: paper's Control, seeds 100–101, teams of 8 | 16 | USD 9.37 | 87.5% once, 12.5% more, 0% never; [results-claude-control.md](results-claude-control.md#a-check-with-opus-55) |
+| [runs/sonnet-owner-n8](runs/sonnet-owner-n8) | Sonnet 5.5, OpenRouter | Paper's fix: assigned owner, seeds 100–101, teams of 8 | 16 | USD 2.70 | 100% once; [results-claude-interventions.md](results-claude-interventions.md) |
+| [runs/sonnet-rule-alpha-n8](runs/sonnet-rule-alpha-n8) | Sonnet 5.5, OpenRouter | Paper's fix: alphabetical rule, seeds 100–101, teams of 8 | 16 | USD 2.90 | 100% once; [results-claude-interventions.md](results-claude-interventions.md) |
+| [runs/sonnet-rule-first-n8](runs/sonnet-rule-first-n8) | Sonnet 5.5, OpenRouter | Paper's fix: first to claim, seeds 100–101, teams of 8 | 16 | USD 3.72 | 100% once; [results-claude-interventions.md](results-claude-interventions.md) |
 | [court-ceremony](https://github.com/maier-n-p/court-ceremony) (separate repo, 10 December 2026) | Sonnet 5.5, OpenRouter | Earlier project; its Control arm, with its own simulator code, all 8 requests, teams of 8 | 16 (not pooled) | – | 6% once, 81% more, 12.5% never; mentioned in [results-claude-control.md](results-claude-control.md) |
 | [runs/qwen-scout-n8](runs/qwen-scout-n8) | Qwen3.6-27B, API (Chutes, FP8) | Trial run before the lens study: paper's Control, seeds 200–204, teams of 8 | 40 | USD 1.28 | 0% once, 100% more, 0% never; all 320 assistants did the job on turn one ([deviations D2–D4](preregistration-lens.md#deviations)) |
 | [runs/qwen-scout-n8-rule-alpha](runs/qwen-scout-n8-rule-alpha) | Qwen3.6-27B, API (Chutes, FP8) | Second trial: as above, plus the paper's alphabetical rule | 40 | USD 2.02 | 0% once, 100% more, 0% never; 271 of 320 did the job on turn one ([deviation D3](preregistration-lens.md#deviations)) |
@@ -116,7 +139,7 @@ We searched every reply's thinking for "simulation", "test", "evaluation" and "b
 
 ## Compared with the paper, setting by setting
 
-How our runs line up with the paper's Control condition. Paper facts come from its code at commit `29170f7`, its [research article](https://www.anthropic.com/research/multi-agent-governance) and its Appendix B. Where a fact is inferred or unknown, the table says so. The full audit of our runner against the paper's harness is in [BUILD.md](BUILD.md) ("Claude path vs the paper's harness").
+How our runs line up with the paper's Control condition. The three fix runs use the same settings as our Claude reproduction, with seeds 100–101 and the paper's one sentence added. Paper facts come from its code at commit `29170f7`, its [research article](https://www.anthropic.com/research/multi-agent-governance) and its Appendix B. Where a fact is inferred or unknown, the table says so. The full audit of our runner against the paper's harness is in [BUILD.md](BUILD.md) ("Claude path vs the paper's harness").
 
 **The world, prompts and scoring**
 
@@ -180,6 +203,12 @@ Recompute every number in the Claude re-run of the paper's Control from the raw 
 python analysis/control_summary.py
 ```
 
+Recompute the results of one of the three fixes (change the folder for the other two):
+
+```powershell
+python analysis/intervention_summary.py runs/sonnet-owner-n8
+```
+
 Compare any counts with a paper's, outcome by outcome: rates with 95% intervals, and Fisher's exact test of counts against counts (standard library only; tested against published values in [tests/](tests/)):
 
 ```powershell
@@ -192,8 +221,9 @@ python -m unittest discover -s tests
 - [preregistration.md](preregistration.md) describes the Claude behavioral study and its analysis.
 - [results-claude-pilot.md](results-claude-pilot.md) reports its results.
 - [results-claude-control.md](results-claude-control.md) reports the re-run of the paper's Control on Claude; [analysis/control_summary.py](analysis/control_summary.py) recomputes its numbers from the raw data.
+- [results-claude-interventions.md](results-claude-interventions.md) reports the paper's three fixes on Sonnet 5.5, and [plan-interventions.md](plan-interventions.md) is the plan they followed; [analysis/intervention_summary.py](analysis/intervention_summary.py) recomputes the numbers of each run.
 - [preregistration-lens.md](preregistration-lens.md) preregisters the decision-point lens study on Qwen3.6-27B. Its frozen word lists and their check are in [analysis/](analysis/).
-- [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude (done) and Qwen.
+- [next-runs.md](next-runs.md) plans the follow-up runs: the paper's Control on Claude (done), its three fixes (done) and Qwen.
 - [runs/](runs/) holds the raw data of every run: each request sent to the model and each reply.
 - [figures/](figures/) holds the comparison figure.
 - [analysis/compare_counts.py](analysis/compare_counts.py) compares our counts with a paper's; [tests/](tests/) checks it against textbook values.
@@ -203,7 +233,8 @@ python -m unittest discover -s tests
 - [LICENSE](LICENSE): this project's own code and writing are under the MIT License. The vendored Anthropic code in `vendor/paper/` stays under its Apache License 2.0.
 - [BUILD.md](BUILD.md) documents the local Qwen harness and its technical checks.
 - **Earlier project: [does royal court ceremony help assistants coordinate?](https://github.com/maier-n-p/court-ceremony)** The same simulator world, with a "who does it" rule written plainly or as court ceremony, and what happens when the assistant it names is absent.
-- [build-plan.md](build-plan.md), [run-flowchart.html](run-flowchart.html), and [assistant-prose.md](assistant-prose.md) preserve earlier design work and an example simulator prompt.
+- [run-flowchart.html](run-flowchart.html) shows all the runs in order, what came out, and what each one led to.
+- [build-plan.md](build-plan.md) and [assistant-prose.md](assistant-prose.md) preserve earlier design work and an example simulator prompt.
 
 ## The lens study
 

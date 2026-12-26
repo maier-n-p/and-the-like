@@ -2,6 +2,13 @@
 
 Written on 25 December 2026, before any of these runs. Exploratory, not preregistered. To be committed before the first run starts.
 
+## Status (26 December 2026)
+
+- **The three fixes are done.** Each gave 16 of 16, so no extension was needed. Results: [results-claude-interventions.md](results-claude-interventions.md).
+- **Eight requests in a row: not run.** Since the other three confirmed the paper's numbers, we skipped the most expensive run for now, but could still do it later if necessary. This was decided after seeing the results of the three fixes, and before any data from this run: it was never started. "The paper's numbers" here means those for the three fixes. The gap in our Control remains.
+
+The rest of this page is the plan as it stood before the runs, apart from the corrections listed at the end.
+
 ## The questions
 
 Our Sonnet 5.5 duplicates more than the paper's: 6 of 80 requests done exactly once, against 63 of 320 ([results-claude-control.md](results-claude-control.md)).
@@ -32,7 +39,7 @@ All four: `claude-sonnet-5.5` through OpenRouter (Anthropic only), teams of eigh
 | Assigned owner | 16 episodes | 100–101 | `runs/sonnet-owner-n8` | USD 5 | 30 min |
 | Alphabetical rule | 16 episodes | 100–101 | `runs/sonnet-rule-alpha-n8` | USD 5 | 30 min |
 | First to claim | 16 episodes | 100–101 | `runs/sonnet-rule-first-n8` | USD 5 | 30 min |
-| Control, eight in a row | 8 episodes, 64 requests | 100–107 | `runs/sonnet-long-control-n8` | USD 13 (10–16) | 2–2.5 hours |
+| Control, eight in a row | 8 episodes, 64 requests | 100–107 | `runs/sonnet-long-control-n8` | USD 13 (10–14) | 2–2.5 hours |
 
 About **USD 28** in total. If all three fixes need the extension below, about USD 50.
 
@@ -64,8 +71,8 @@ About **USD 28** in total. If all three fixes need the extension below, about US
 **Eight in a row, 64 requests**
 
 - **Can show:** whether our Sonnet improves. In our single Control 7.5% were done once, so a rise to about 40% would usually show, and one to 85% is unmistakable.
-- **Can show a large gap to the paper's 85%.** If our true rate were 60%, eight episodes would give about 47–72% if requests were independent, and about 39–80% if requests in one episode strongly resemble each other. Both exclude 85%.
-- **Can't show a small gap.** A true rate of 70% could look like the paper's 85%.
+- **May show a large gap to the paper's 85%.** If our true rate were 60%, a result would land at about 48–72% if requests were independent, and about 38–80% if requests in one episode strongly resemble each other. In the first case nearly every run (99%) would show the gap. In the second only about 65% would.
+- **Can't reliably show a smaller gap.** At a true rate of 70%, between 28% and 77% of runs would show it.
 - **Position by position** there are only 8 requests each, so that table is descriptive.
 
 ## Rules fixed before running
@@ -124,3 +131,11 @@ python analysis/intervention_summary.py runs/sonnet-owner-n8 runs/sonnet-owner-n
 - The long run gives eight episodes with every request in every position once.
 - `--prompt-caching yes` adds one field to the request and changes nothing else. Whether OpenRouter honours it for us is only seen in the first long episode; [its documentation](https://openrouter.ai/docs/guides/best-practices/prompt-caching) says it does.
 - The summary script gives the published numbers for our Control (6 / 67 / 7, USD 25.16).
+- Every number computed here has a numpy proof. The proofs are kept locally in `proofs/`, outside the repository.
+
+## Corrections
+
+Made on 26 December 2026 (local time), after the assigned-owner run and before the other three. Checking the plan's numbers in numpy changed two things. No size, rule or command changed.
+
+- **Eight in a row against the paper's 85%:** the first version said a true rate of 60% would be told apart either way. That holds only if requests in one episode are close to independent.
+- **Eight in a row, cost range:** USD 10–14, from teams that talk half as much or a quarter more than in our Control. The first version said 10–16, without a calculation behind the 16.
